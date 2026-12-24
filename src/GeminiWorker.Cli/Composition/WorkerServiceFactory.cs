@@ -1,0 +1,167 @@
+using GeminiWorker.Agent;
+using GeminiWorker.Agent.Abstractions;
+using GeminiWorker.Agent.Clients;
+using GeminiWorker.Cli.Parsing;
+using GeminiWorker.Core.Abstractions;
+using GeminiWorker.Core.Configuration;
+using GeminiWorker.Core.Models;
+using GeminiWorker.Core.Processes;
+using GeminiWorker.Core.Safety;
+using GeminiWorker.Tools.FileSystem;
+using GeminiWorker.Tools.Hid;
+using GeminiWorker.Tools.Shell;
+using GeminiWorker.Tools.WebSearch.Abstractions;
+using GeminiWorker.Tools.WebSearch.Providers;
+using GeminiWorker.Tools.WebSearch.Tools;
+
+namespace GeminiWorker.Cli.Composition;
+
+/// <summary>
+/// Wires all worker agent services, configuration, and tool capabilities.
+/// </summary>
+public sealed class WorkerServiceFactory
+{
+    #region Properties
+
+    /// <summary>
+    /// Active loaded worker configuration.
+    /// </summary>
+    public WorkerConfig Config { get; }
+
+    /// <summary>
+    /// Personality preset loader instance.
+    /// </summary>
+    public IPersonalityLoader PersonalityLoader { get; }
+
+    /// <summary>
+    /// Safety policy evaluating checked tools.
+    /// </summary>
+    public ISafetyPolicy SafetyPolicy { get; }
+
+    /// <summary>
+    /// All registered worker capability tools.
+    /// </summary>
+    public IReadOnlyList<IWorkerTool> Tools { get; }
+
+    /// <summary>
+    /// Configured worker agent orchestrator.
+    /// </summary>
+    public IWorkerAgent Agent { get; }
+
+    #endregion
+
+    #region Constructors
+
+    private WorkerServiceFactory(
+        WorkerConfig config,
+        IPersonalityLoader personalityLoader,
+        ISafetyPolicy safetyPolicy,
+        IReadOnlyList<IWorkerTool> tools,
+        IWorkerAgent agent
+    )
+    {
+        Config = config;
+        PersonalityLoader = personalityLoader;
+        SafetyPolicy = safetyPolicy;
+        Tools = tools;
+        Agent = agent;
+    }
+
+    #endregion
+
+    #region Public Methods
+
+    /// <summary>
+    /// Builds a wired <see cref="WorkerServiceFactory"/> from CLI options.
+    /// </summary>
+    /// <param name="options">Parsed command-line options.</param>
+    /// <returns>Initialized service composition root.</returns>
+    public static WorkerServiceFactory Create(CliOptions options)
+    {
+        JsonConfigLoader configLoader = new();
+        WorkerConfig config = configLoader.Load(options.ConfigPath);
+        MarkdownPersonalityLoader personalityLoader = new();
+
+        bool nonInteractive = options.McpMode || options.JsonOutput;
+        ConsoleConfirmationPrompt prompt = new(nonInteractive);
+        PatternSafetyPolicy safetyPolicy = new(config, prompt);
+
+        ProcessRunner processRunner = new();
+        HttpClient httpClient = new();
+        IReadOnlyList<IWorkerTool> tools = BuildTools(
+            config,
+            options,
+            processRunner,
+            httpClient
+        );
+
+        GoogleGenAiClientAdapter adapter = new();
+        WorkerAgent agent = new(
+            adapter,
+            tools,
+            safetyPolicy,
+            personalityLoader,
+            config
+        );
+
+        WorkerServiceFactory factory = new(
+            config,
+            personalityLoader,
+            safetyPolicy,
+            tools,
+            agent
+        );
+        return factory;
+    }
+
+    #endregion
+
+    #region Private Helpers
+
+    private static IReadOnlyList<IWorkerTool> BuildTools(
+        WorkerConfig config,
+        CliOptions options,
+        ProcessRunner processRunner,
+        HttpClient httpClient
+    )
+    {
+        string? workDir = options.WorkingDirectory;
+        ShellExecuteTool shellTool = new(
+            processRunner,
+            config.DefaultTimeoutSeconds,
+            workDir
+        );
+        FileReadTool readTool = new();
+        DirectoryListTool listTool = new(workDir);
+        FileSearchTool searchTool = new(workDir);
+        FileWriteTool writeTool = new();
+
+        SerperSearchProvider serper = new(httpClient);
+        FirecrawlSearchProvider firecrawl = new(httpClient);
+        string groundingModel = options.Model ?? config.DefaultModel;
+        GeminiGroundingSearchProvider grounding = new(groundingModel);
+        List<IWebSearchProvider> providers = [serper, grounding, firecrawl];
+        WebSearchTool webSearchTool = new(providers);
+
+        ProgrammaticWebCrawler crawler = new(httpClient);
+        WebCrawlTool webCrawlTool = new(crawler, firecrawl);
+
+        AhkLocator ahkLocator = new(config.AutoHotkeyPath);
+        HidEmulationTool hidTool = new(processRunner, ahkLocator);
+
+        List<IWorkerTool> tools =
+        [
+            shellTool,
+            readTool,
+            listTool,
+            searchTool,
+            writeTool,
+            webSearchTool,
+            webCrawlTool,
+            hidTool
+        ];
+        return tools;
+    }
+
+    #endregion
+}
