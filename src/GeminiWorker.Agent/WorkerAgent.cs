@@ -134,6 +134,7 @@ public sealed class WorkerAgent : IWorkerAgent
             request.ApiKeyId,
             _config.ApiKeysPath
         );
+        TokenUsage? totalUsage = null;
 
         for (int step = 0; step < maxSteps; step++)
         {
@@ -145,16 +146,24 @@ public sealed class WorkerAgent : IWorkerAgent
                 resolvedKey,
                 ct
             );
+            if (turn.Usage is not null)
+            {
+                totalUsage = totalUsage is null
+                    ? turn.Usage
+                    : totalUsage.Add(turn.Usage);
+            }
 
             if (turn.ToolCalls.Count == 0)
             {
+                TokenUsage? finalUsage = AttachCost(model, totalUsage);
                 string finalText = turn.Text ?? string.Empty;
                 AgentRunResult okResult = new(
                     Success: true,
                     FinalText: finalText,
                     ModelUsed: model,
                     PersonalityUsed: profile.Name,
-                    ToolCalls: records
+                    ToolCalls: records,
+                    Usage: finalUsage
                 );
                 return okResult;
             }
@@ -184,9 +193,17 @@ public sealed class WorkerAgent : IWorkerAgent
             ModelUsed: model,
             PersonalityUsed: profile.Name,
             ToolCalls: records,
-            ErrorMessage: limitMessage
+            ErrorMessage: limitMessage,
+            Usage: AttachCost(model, totalUsage)
         );
         return limitResult;
+    }
+
+    private static TokenUsage? AttachCost(string model, TokenUsage? usage)
+    {
+        if (usage is null) return null;
+        decimal? cost = Services.ModelCostEstimator.EstimateUsd(model, usage);
+        return usage with { EstimatedCostUsd = cost };
     }
 
     private async Task ProcessToolCallsAsync(
