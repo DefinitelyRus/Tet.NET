@@ -60,6 +60,21 @@ public sealed class CliOptions
     public bool McpMode { get; set; }
 
     /// <summary>
+    /// Optional path to a batch task file (JSON array or text prompts).
+    /// </summary>
+    public string? BatchPath { get; set; }
+
+    /// <summary>
+    /// Maximum number of concurrent tasks in batch mode.
+    /// </summary>
+    public int MaxConcurrency { get; set; } = 4;
+
+    /// <summary>
+    /// Optional per-task timeout in seconds in batch mode.
+    /// </summary>
+    public int? TimeoutSeconds { get; set; }
+
+    /// <summary>
     /// Active safety mode controlling tool checks.
     /// </summary>
     public SafetyMode SafetyMode { get; set; } = SafetyMode.Standard;

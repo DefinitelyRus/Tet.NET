@@ -12,6 +12,7 @@
     <ProjectReference Include="..\GeminiWorker.Tools.FileSystem\GeminiWorker.Tools.FileSystem.csproj" />
     <ProjectReference Include="..\GeminiWorker.Tools.WebSearch\GeminiWorker.Tools.WebSearch.csproj" />
     <ProjectReference Include="..\GeminiWorker.Tools.Hid\GeminiWorker.Tools.Hid.csproj" />
+    <ProjectReference Include="..\GeminiWorker.Tools.Git\GeminiWorker.Tools.Git.csproj" />
   </ItemGroup>
 
   <ItemGroup>

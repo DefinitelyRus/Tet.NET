@@ -76,6 +76,12 @@ public static class Program
             return await repl.RunAsync(options, cts.Token);
         }
 
+        if (!string.IsNullOrWhiteSpace(options.BatchPath))
+        {
+            BatchRunner batch = new(factory.Agent);
+            return await batch.RunAsync(options, cts.Token);
+        }
+
         SingleShotRunner singleShot = new(factory.Agent);
         return await singleShot.RunAsync(options, cts.Token);
     }

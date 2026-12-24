@@ -125,6 +125,39 @@ public static class CliArgumentsParser
                     options.WorkingDirectory = dir;
                     break;
 
+                case "--batch":
+                    if (!TryReadValue(args, ref index, arg, out string? bp))
+                    {
+                        options.ErrorMessage = $"Missing value for {arg}.";
+                        return options;
+                    }
+                    options.BatchPath = bp;
+                    break;
+
+                case "--max-concurrency":
+                    if (!TryReadValue(args, ref index, arg, out string? concRaw)
+                        || !int.TryParse(concRaw, out int conc)
+                        || conc < 1)
+                    {
+                        options.ErrorMessage =
+                            $"Invalid integer >= 1 for {arg}.";
+                        return options;
+                    }
+                    options.MaxConcurrency = conc;
+                    break;
+
+                case "--timeout":
+                    if (!TryReadValue(args, ref index, arg, out string? toRaw)
+                        || !int.TryParse(toRaw, out int timeoutSec)
+                        || timeoutSec < 1)
+                    {
+                        options.ErrorMessage =
+                            $"Invalid integer >= 1 for {arg}.";
+                        return options;
+                    }
+                    options.TimeoutSeconds = timeoutSec;
+                    break;
+
                 default:
                     if (arg.StartsWith("-", StringComparison.Ordinal))
                     {

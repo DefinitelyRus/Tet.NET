@@ -4,6 +4,7 @@
     <Project Path="src/GeminiWorker.Cli/GeminiWorker.Cli.csproj" />
     <Project Path="src/GeminiWorker.Core/GeminiWorker.Core.csproj" />
     <Project Path="src/GeminiWorker.Tools.FileSystem/GeminiWorker.Tools.FileSystem.csproj" />
+    <Project Path="src/GeminiWorker.Tools.Git/GeminiWorker.Tools.Git.csproj" />
     <Project Path="src/GeminiWorker.Tools.Hid/GeminiWorker.Tools.Hid.csproj" />
     <Project Path="src/GeminiWorker.Tools.Shell/GeminiWorker.Tools.Shell.csproj" />
     <Project Path="src/GeminiWorker.Tools.WebSearch/GeminiWorker.Tools.WebSearch.csproj" />

@@ -8,6 +8,7 @@ using GeminiWorker.Core.Models;
 using GeminiWorker.Core.Processes;
 using GeminiWorker.Core.Safety;
 using GeminiWorker.Tools.FileSystem;
+using GeminiWorker.Tools.Git;
 using GeminiWorker.Tools.Hid;
 using GeminiWorker.Tools.Shell;
 using GeminiWorker.Tools.WebSearch.Abstractions;
@@ -183,6 +184,12 @@ public sealed class WorkerServiceFactory
         AhkLocator ahkLocator = new(config.AutoHotkeyPath);
         HidEmulationTool hidTool = new(processRunner, ahkLocator);
 
+        string gitDir = options.WorkingDirectory
+            ?? Directory.GetCurrentDirectory();
+        GitStatusTool gitStatusTool = new(gitDir);
+        GitDiffTool gitDiffTool = new(gitDir);
+        GitCommitTool gitCommitTool = new(gitDir);
+
         List<IWorkerTool> tools =
         [
             shellTool,
@@ -192,7 +199,10 @@ public sealed class WorkerServiceFactory
             writeTool,
             webSearchTool,
             webCrawlTool,
-            hidTool
+            hidTool,
+            gitStatusTool,
+            gitDiffTool,
+            gitCommitTool
         ];
         return tools;
     }

@@ -17,6 +17,7 @@ public sealed class McpServerRunner
 
     private const string ProtocolVersion = "2024-11-05";
     private const string DelegateToolName = "delegate_task";
+    private const string BatchDelegateToolName = "batch_delegate";
 
     #endregion
 
@@ -188,7 +189,8 @@ public sealed class McpServerRunner
     {
         List<Dictionary<string, object>> list = new()
         {
-            BuildDelegateToolEntry()
+            BuildDelegateToolEntry(),
+            BuildBatchDelegateToolEntry()
         };
 
         foreach (IWorkerTool tool in _tools)
@@ -227,6 +229,14 @@ public sealed class McpServerRunner
         if (string.Equals(name, DelegateToolName, StringComparison.Ordinal))
         {
             await HandleDelegateTaskAsync(id, args, ct);
+            return;
+        }
+
+        if (
+            string.Equals(name, BatchDelegateToolName, StringComparison.Ordinal)
+        )
+        {
+            await HandleBatchDelegateAsync(id, args, ct);
             return;
         }
 
@@ -287,6 +297,147 @@ public sealed class McpServerRunner
             ? result.FinalText
             : result.ErrorMessage ?? "Delegated task failed.";
         await WriteToolResponseAsync(id, payload, !result.Success);
+    }
+
+    private async Task HandleBatchDelegateAsync(
+        object? id,
+        JsonElement args,
+        CancellationToken ct
+    )
+    {
+        if (!args.TryGetProperty("tasks", out JsonElement tasksEl)
+            || tasksEl.ValueKind != JsonValueKind.Array)
+        {
+            await WriteToolResponseAsync(id, "Missing 'tasks' array.", true);
+            return;
+        }
+
+        List<BatchRunItem> items = new();
+        foreach (JsonElement el in tasksEl.EnumerateArray())
+        {
+            if (el.ValueKind == JsonValueKind.String)
+            {
+                string? text = el.GetString();
+                if (!string.IsNullOrWhiteSpace(text))
+                {
+                    items.Add(new BatchRunItem(text));
+                }
+                continue;
+            }
+
+            if (el.ValueKind == JsonValueKind.Object)
+            {
+                string prompt = JsonSchemaHelper.GetString(
+                    el,
+                    "prompt",
+                    string.Empty
+                );
+                if (string.IsNullOrWhiteSpace(prompt)) continue;
+
+                int? itemTimeout = el.TryGetProperty(
+                    "timeoutSeconds",
+                    out JsonElement toEl
+                ) && toEl.TryGetInt32(out int t)
+                    ? t
+                    : null;
+
+                items.Add(new BatchRunItem(
+                    Prompt: prompt,
+                    Id: JsonSchemaHelper.GetString(el, "id"),
+                    Model: JsonSchemaHelper.GetString(el, "model"),
+                    Personality: JsonSchemaHelper.GetString(
+                        el,
+                        "personality"
+                    ),
+                    WorkingDirectory: JsonSchemaHelper.GetString(
+                        el,
+                        "workingDirectory"
+                    ),
+                    ApiKeyId: JsonSchemaHelper.GetString(el, "apiKeyId"),
+                    TimeoutSeconds: itemTimeout
+                ));
+            }
+        }
+
+        if (items.Count == 0)
+        {
+            await WriteToolResponseAsync(id, "No valid tasks provided.", true);
+            return;
+        }
+
+        int maxConcurrency = args.TryGetProperty(
+            "maxConcurrency",
+            out JsonElement mcEl
+        ) && mcEl.TryGetInt32(out int mc)
+            ? Math.Max(1, mc)
+            : 4;
+        int? timeoutSeconds = args.TryGetProperty(
+            "timeoutSeconds",
+            out JsonElement tsEl
+        ) && tsEl.TryGetInt32(out int ts)
+            ? ts
+            : null;
+        string? rawMode = JsonSchemaHelper.GetString(args, "safetyMode");
+        SafetyMode mode = ParseSafetyMode(rawMode, _defaultSafetyMode);
+
+        GeminiWorker.Agent.Services.BatchWorkerRunner runner = new(_agent);
+        BatchRunRequest request = new(
+            Items: items,
+            MaxConcurrency: maxConcurrency,
+            DefaultTimeoutSeconds: timeoutSeconds,
+            SafetyMode: mode
+        );
+
+        BatchRunResult result = await runner.RunAsync(request, ct);
+        string json = JsonSerializer.Serialize(result, new JsonSerializerOptions
+        {
+            WriteIndented = true,
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+        });
+        await WriteToolResponseAsync(
+            id,
+            json,
+            result.FailedCount == result.TotalCount
+        );
+    }
+
+    private static Dictionary<string, object> BuildBatchDelegateToolEntry()
+    {
+        Dictionary<string, object> props = new()
+        {
+            ["tasks"] = new Dictionary<string, object>
+            {
+                ["type"] = "array",
+                ["description"] =
+                    "List of task prompts or task objects "
+                    + "({prompt, id, model})."
+            },
+            ["maxConcurrency"] = new Dictionary<string, object>
+            {
+                ["type"] = "integer",
+                ["description"] = "Maximum concurrent tasks (default 4)."
+            },
+            ["timeoutSeconds"] = new Dictionary<string, object>
+            {
+                ["type"] = "integer",
+                ["description"] =
+                    "Optional default per-task timeout in seconds."
+            },
+            ["safetyMode"] = JsonSchemaHelper.StringProp(
+                "Optional safety mode override.",
+                ["standard", "auto", "dry-run", "unrestricted"]
+            )
+        };
+        return new Dictionary<string, object>
+        {
+            ["name"] = BatchDelegateToolName,
+            ["description"] =
+                "Execute multiple independent tasks in parallel.",
+            ["inputSchema"] = JsonSchemaHelper.BuildObjectSchema(
+                props,
+                ["tasks"]
+            )
+        };
     }
 
     private static Dictionary<string, object> BuildDelegateToolEntry()
