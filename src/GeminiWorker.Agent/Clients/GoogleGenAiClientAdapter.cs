@@ -242,9 +242,18 @@ public sealed class GoogleGenAiClientAdapter : IGeminiClientAdapter
             }
         }
 
+        TokenUsage? usage = response.UsageMetadata is { } meta
+            ? new TokenUsage(
+                InputTokens: meta.PromptTokenCount ?? 0,
+                OutputTokens: meta.CandidatesTokenCount ?? 0,
+                TotalTokens: meta.TotalTokenCount ?? 0
+            )
+            : null;
+
         AgentModelTurn turn = new(
             Text: response.Text,
-            ToolCalls: calls
+            ToolCalls: calls,
+            Usage: usage
         );
         return turn;
     }
