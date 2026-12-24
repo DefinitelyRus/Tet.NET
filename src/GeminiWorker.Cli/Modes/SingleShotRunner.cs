@@ -95,18 +95,19 @@ public sealed class SingleShotRunner
         CancellationToken ct
     )
     {
-        string? piped = Console.IsInputRedirected
-            ? await Console.In.ReadToEndAsync(ct)
-            : null;
         string trimmedArg = argPrompt?.Trim() ?? string.Empty;
-        string trimmedPiped = piped?.Trim() ?? string.Empty;
-
-        if (trimmedArg.Length > 0 && trimmedPiped.Length > 0)
+        if (trimmedArg.Length > 0)
         {
-            return $"{trimmedArg}\n\n{trimmedPiped}";
+            return trimmedArg;
         }
 
-        return trimmedArg.Length > 0 ? trimmedArg : trimmedPiped;
+        if (!Console.IsInputRedirected)
+        {
+            return string.Empty;
+        }
+
+        string piped = await Console.In.ReadToEndAsync(ct);
+        return piped.Trim();
     }
 
     #endregion
