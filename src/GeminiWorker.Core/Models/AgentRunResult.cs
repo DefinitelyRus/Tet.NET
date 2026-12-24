@@ -9,11 +9,13 @@ namespace GeminiWorker.Core.Models;
 /// <param name="PersonalityUsed">Personality preset name applied.</param>
 /// <param name="ToolCalls">Recorded tool invocations during the run.</param>
 /// <param name="ErrorMessage">Optional error details on failure.</param>
+/// <param name="Usage">Optional accumulated token usage and cost.</param>
 public sealed record AgentRunResult(
     bool Success,
     string FinalText,
     string ModelUsed,
     string PersonalityUsed,
     IReadOnlyList<ToolCallRecord> ToolCalls,
-    string? ErrorMessage = null
+    string? ErrorMessage = null,
+    TokenUsage? Usage = null
 );
