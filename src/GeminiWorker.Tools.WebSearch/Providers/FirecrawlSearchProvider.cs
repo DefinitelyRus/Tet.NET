@@ -13,8 +13,8 @@ public sealed class FirecrawlSearchProvider : IWebSearchProvider
 {
     #region Constants
 
-    private const string SearchUrl = "https://api.firecrawl.dev/v1/search";
-    private const string ScrapeUrl = "https://api.firecrawl.dev/v1/scrape";
+    private const string SearchUrl = "https://api.firecrawl.dev/v2/search";
+    private const string ScrapeUrl = "https://api.firecrawl.dev/v2/scrape";
 
     #endregion
 
@@ -152,7 +152,19 @@ public sealed class FirecrawlSearchProvider : IWebSearchProvider
     {
         List<WebSearchItem> items = new();
         using JsonDocument doc = JsonDocument.Parse(json);
-        if (!doc.RootElement.TryGetProperty("data", out JsonElement array))
+        if (!doc.RootElement.TryGetProperty("data", out JsonElement data))
+        {
+            return items;
+        }
+
+        JsonElement array = data;
+        if (data.ValueKind == JsonValueKind.Object &&
+            data.TryGetProperty("web", out JsonElement webArray))
+        {
+            array = webArray;
+        }
+
+        if (array.ValueKind != JsonValueKind.Array)
         {
             return items;
         }
