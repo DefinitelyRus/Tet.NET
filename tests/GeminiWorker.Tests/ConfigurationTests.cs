@@ -77,5 +77,56 @@ public sealed class ConfigurationTests
         }
     }
 
+    /// <summary>
+    /// Verifies multiple keys per platform resolve by default or explicit ID.
+    /// </summary>
+    [Fact]
+    public void JsonApiKeyStoreLoader_ResolvesMultipleKeysForSamePlatform()
+    {
+        string tempFile = Path.GetTempFileName();
+        try
+        {
+            string json = """
+                {
+                  "entries": [
+                    {
+                      "id": "gemini-work",
+                      "name": "Work Gemini",
+                      "platform": "gemini",
+                      "description": "Work PAYG key",
+                      "apiKey": "key-work",
+                      "isDefault": false
+                    },
+                    {
+                      "id": "gemini-personal",
+                      "name": "Personal Gemini",
+                      "platform": "gemini",
+                      "description": "Personal PAYG key",
+                      "apiKey": "key-personal",
+                      "isDefault": true
+                    }
+                  ]
+                }
+                """;
+            File.WriteAllText(tempFile, json);
+
+            JsonApiKeyStoreLoader loader = new();
+            string? defaultKey = loader.ResolveKey("gemini", null, tempFile);
+            string? workKey = loader.ResolveKey(
+                "gemini",
+                "gemini-work",
+                tempFile
+            );
+
+            Assert.Equal("key-personal", defaultKey);
+            Assert.Equal("key-work", workKey);
+        }
+
+        finally
+        {
+            if (File.Exists(tempFile)) File.Delete(tempFile);
+        }
+    }
+
     #endregion
 }

@@ -32,6 +32,7 @@ public sealed class WorkerAgentTests
             string systemInstruction,
             IReadOnlyList<AgentChatMessage> messages,
             IReadOnlyList<IWorkerTool> tools,
+            string? apiKeyOverride = null,
             CancellationToken ct = default
         )
         {
