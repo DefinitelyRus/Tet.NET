@@ -188,7 +188,12 @@ public sealed class GoogleGenAiClientAdapter : IGeminiClientAdapter
                     Id = call.CallId,
                     Args = argsMap
                 };
-                parts.Add(new Part { FunctionCall = fnCall });
+                Part fnPart = new()
+                {
+                    FunctionCall = fnCall,
+                    ThoughtSignature = call.ThoughtSignature
+                };
+                parts.Add(fnPart);
             }
         }
 
@@ -225,20 +230,25 @@ public sealed class GoogleGenAiClientAdapter : IGeminiClientAdapter
     )
     {
         List<AgentToolCall> calls = new();
-        if (response.FunctionCalls is not null)
+        List<Part>? parts = response.Candidates?.FirstOrDefault()
+            ?.Content?.Parts;
+
+        if (parts is not null)
+        {
+            foreach (Part part in parts)
+            {
+                if (part.FunctionCall is null) continue;
+                calls.Add(MapFunctionCall(
+                    part.FunctionCall,
+                    part.ThoughtSignature
+                ));
+            }
+        }
+        else if (response.FunctionCalls is not null)
         {
             foreach (FunctionCall fnCall in response.FunctionCalls)
             {
-                string json = JsonSerializer.Serialize(
-                    fnCall.Args ?? new Dictionary<string, object>()
-                );
-                using JsonDocument doc = JsonDocument.Parse(json);
-                AgentToolCall call = new(
-                    Name: fnCall.Name ?? "unknown_tool",
-                    Arguments: doc.RootElement.Clone(),
-                    CallId: fnCall.Id
-                );
-                calls.Add(call);
+                calls.Add(MapFunctionCall(fnCall, null));
             }
         }
 
@@ -256,6 +266,24 @@ public sealed class GoogleGenAiClientAdapter : IGeminiClientAdapter
             Usage: usage
         );
         return turn;
+    }
+
+    private static AgentToolCall MapFunctionCall(
+        FunctionCall fnCall,
+        byte[]? thoughtSignature
+    )
+    {
+        string json = JsonSerializer.Serialize(
+            fnCall.Args ?? new Dictionary<string, object>()
+        );
+        using JsonDocument doc = JsonDocument.Parse(json);
+        AgentToolCall call = new(
+            Name: fnCall.Name ?? "unknown_tool",
+            Arguments: doc.RootElement.Clone(),
+            CallId: fnCall.Id,
+            ThoughtSignature: thoughtSignature
+        );
+        return call;
     }
 
     private static Dictionary<string, object>? DeserializeArgsDictionary(
