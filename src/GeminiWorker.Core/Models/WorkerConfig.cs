@@ -33,6 +33,11 @@ public sealed class WorkerConfig
     public string? AutoHotkeyPath { get; set; }
 
     /// <summary>
+    /// Optional explicit path to api-keys.json.
+    /// </summary>
+    public string? ApiKeysPath { get; set; }
+
+    /// <summary>
     /// List of known Gemini model names displayed by --list-models.
     /// </summary>
     public List<string> KnownModels { get; set; } =

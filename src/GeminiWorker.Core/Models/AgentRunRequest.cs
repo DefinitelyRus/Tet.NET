@@ -8,10 +8,12 @@ namespace GeminiWorker.Core.Models;
 /// <param name="Personality">Optional personality preset override.</param>
 /// <param name="SafetyMode">Safety policy mode for tool execution.</param>
 /// <param name="WorkingDirectory">Optional working directory path.</param>
+/// <param name="ApiKeyId">Optional API key entry ID override.</param>
 public sealed record AgentRunRequest(
     string Prompt,
     string? Model = null,
     string? Personality = null,
     SafetyMode SafetyMode = SafetyMode.Standard,
-    string? WorkingDirectory = null
+    string? WorkingDirectory = null,
+    string? ApiKeyId = null
 );
