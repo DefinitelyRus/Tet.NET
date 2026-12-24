@@ -52,17 +52,21 @@ if [[ "${default_ans,,}" == "y" || "${default_ans,,}" == "yes" ]]; then
     is_default="true"
 fi
 
-python_bin=""
-if command -v python3 >/dev/null 2>&1; then
-    python_bin="python3"
-elif command -v python >/dev/null 2>&1; then
-    python_bin="python"
-else
-    echo "Error: python3 or python is required to update JSON." >&2
+python_cmd=()
+for candidate in "python3" "python" "py -3" "py"; do
+    read -ra parts <<< "${candidate}"
+    if "${parts[@]}" --version >/dev/null 2>&1; then
+        python_cmd=("${parts[@]}")
+        break
+    fi
+done
+
+if [[ ${#python_cmd[@]} -eq 0 ]]; then
+    echo "Error: working Python 3 interpreter not found." >&2
     exit 1
 fi
 
-"${python_bin}" - "${config_path}" "${entry_id}" "${name}" "${platform}" \
+"${python_cmd[@]}" - "${config_path}" "${entry_id}" "${name}" "${platform}" \
     "${description}" "${api_key}" "${is_default}" <<'PY'
 import json
 import os
