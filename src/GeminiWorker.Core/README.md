@@ -14,7 +14,8 @@ project in `gemini-worker-agent`.
 - **Safety (`PatternSafetyPolicy`)** — Supports `Standard`, `AutoApprove`,
   `DryRun`, and `Unrestricted` modes with regex/substring allowlists and
   blocklists.
-- **Configuration** — `JsonConfigLoader` (`config/worker-config.json`) and
+- **Configuration** — `JsonConfigLoader` (`config/worker-config.json`),
+  `JsonApiKeyStoreLoader` (`config/api-keys.json` with env fallback), and
   `MarkdownPersonalityLoader` (`personalities/*.md`).
 - **Helpers** — `Log` (with redirectable `TextWriter` for `--mcp`/`--json`),
   `ProcessRunner`, and `JsonSchemaHelper`.

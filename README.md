@@ -21,11 +21,22 @@ Each capability lives in its own `.csproj` under one solution
 - `src/GeminiWorker.Cli` — Entry point for single-shot CLI, REPL, and `--mcp`.
 - `tests/GeminiWorker.Tests` — Unit, integration, and compliance tests.
 
-## Environment Variables
+## API Keys & Environment Variables
+
+Store multiple API keys (including multiple keys per provider) in
+`config/api-keys.json` (gitignored; see `config/api-keys.example.json`), or
+add entries interactively with:
+
+```powershell
+pwsh -File scripts/add-api-key.ps1
+```
+
+Select a specific entry with `--api-key <id>` or list entries with
+`--list-keys`. If no JSON entry matches, the agent falls back to:
 
 | Variable | Purpose |
 | --- | --- |
-| `GEMINI_API_KEY` | Required for Gemini agent calls and Grounding search (`GOOGLE_API_KEY` fallback). |
+| `GEMINI_API_KEY` | Gemini agent calls and Grounding search (`GOOGLE_API_KEY` fallback). |
 | `SERPER_API_KEY` | Optional for Serper web search provider. |
 | `FIRECRAWL_API_KEY` | Optional for Firecrawl web search and scrape/crawl. |
 
@@ -53,6 +64,8 @@ gemini-worker-agent --mcp --auto-approve
 - `--model <name>` — Override default Gemini model.
 - `--personality <name>` — Select Markdown preset from `personalities/`.
 - `--config <path>` — Path to `worker-config.json`.
+- `--api-keys <path>` — Path to `api-keys.json`.
+- `--api-key <id>` — Select a specific API key entry by ID or name.
 - `--working-dir <path>` — Default working directory for tool runs.
 - `--json` — Emit structured JSON result on stdout (logs go to stderr).
 - `--repl` — Start interactive chat session.
@@ -60,7 +73,7 @@ gemini-worker-agent --mcp --auto-approve
 - `--auto-approve` — Approve non-blocked safety-checked tools automatically.
 - `--dry-run` — Preview planned tool calls without executing side effects.
 - `--unrestricted` — Bypass allowlist/blocklist safety checks.
-- `--list-tools`, `--list-personalities`, `--list-models`, `--help`.
+- `--list-tools`, `--list-personalities`, `--list-models`, `--list-keys`, `--help`.
 
 ## MCP Integration
 
