@@ -88,7 +88,8 @@ public sealed class ReplRunner
                 Model: model,
                 Personality: personality,
                 SafetyMode: mode,
-                WorkingDirectory: options.WorkingDirectory
+                WorkingDirectory: options.WorkingDirectory,
+                ApiKeyId: options.ApiKeyId
             );
             AgentRunResult result = await _agent.RunAsync(request, ct);
             if (result.Success)

@@ -30,6 +30,16 @@ public sealed class CliOptions
     public string? ConfigPath { get; set; }
 
     /// <summary>
+    /// Optional explicit path to api-keys.json.
+    /// </summary>
+    public string? ApiKeysPath { get; set; }
+
+    /// <summary>
+    /// Optional API key entry ID override.
+    /// </summary>
+    public string? ApiKeyId { get; set; }
+
+    /// <summary>
     /// Optional default working directory for tool operations.
     /// </summary>
     public string? WorkingDirectory { get; set; }
@@ -68,6 +78,11 @@ public sealed class CliOptions
     /// True to print configured Gemini model names and exit.
     /// </summary>
     public bool ListModels { get; set; }
+
+    /// <summary>
+    /// True to print configured API key entries and exit.
+    /// </summary>
+    public bool ListKeys { get; set; }
 
     /// <summary>
     /// True to display CLI usage help and exit.

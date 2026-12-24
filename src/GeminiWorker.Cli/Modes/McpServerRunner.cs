@@ -271,6 +271,7 @@ public sealed class McpServerRunner
         );
         string? model = JsonSchemaHelper.GetString(args, "model");
         string? personality = JsonSchemaHelper.GetString(args, "personality");
+        string? apiKeyId = JsonSchemaHelper.GetString(args, "apiKeyId");
         string? rawMode = JsonSchemaHelper.GetString(args, "safetyMode");
         SafetyMode mode = ParseSafetyMode(rawMode, _defaultSafetyMode);
 
@@ -278,7 +279,8 @@ public sealed class McpServerRunner
             Prompt: prompt,
             Model: model,
             Personality: personality,
-            SafetyMode: mode
+            SafetyMode: mode,
+            ApiKeyId: apiKeyId
         );
         AgentRunResult result = await _agent.RunAsync(request, ct);
         string payload = result.Success
@@ -299,6 +301,9 @@ public sealed class McpServerRunner
             ),
             ["personality"] = JsonSchemaHelper.StringProp(
                 "Optional personality preset name."
+            ),
+            ["apiKeyId"] = JsonSchemaHelper.StringProp(
+                "Optional API key entry ID from api-keys.json."
             ),
             ["safetyMode"] = JsonSchemaHelper.StringProp(
                 "Optional safety mode override.",

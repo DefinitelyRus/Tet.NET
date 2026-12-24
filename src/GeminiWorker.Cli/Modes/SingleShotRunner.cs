@@ -64,7 +64,8 @@ public sealed class SingleShotRunner
             Model: options.Model,
             Personality: options.Personality,
             SafetyMode: options.SafetyMode,
-            WorkingDirectory: options.WorkingDirectory
+            WorkingDirectory: options.WorkingDirectory,
+            ApiKeyId: options.ApiKeyId
         );
 
         AgentRunResult result = await _agent.RunAsync(request, ct);

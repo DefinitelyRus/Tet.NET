@@ -65,6 +65,10 @@ public static class CliArgumentsParser
                     options.ListModels = true;
                     break;
 
+                case "--list-keys":
+                    options.ListKeys = true;
+                    break;
+
                 case "--model":
                 case "-m":
                     if (!TryReadValue(args, ref index, arg, out string? model))
@@ -92,6 +96,24 @@ public static class CliArgumentsParser
                         return options;
                     }
                     options.ConfigPath = cfg;
+                    break;
+
+                case "--api-keys":
+                    if (!TryReadValue(args, ref index, arg, out string? kp))
+                    {
+                        options.ErrorMessage = $"Missing value for {arg}.";
+                        return options;
+                    }
+                    options.ApiKeysPath = kp;
+                    break;
+
+                case "--api-key":
+                    if (!TryReadValue(args, ref index, arg, out string? kid))
+                    {
+                        options.ErrorMessage = $"Missing value for {arg}.";
+                        return options;
+                    }
+                    options.ApiKeyId = kid;
                     break;
 
                 case "--working-dir":

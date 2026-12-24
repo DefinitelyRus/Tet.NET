@@ -3,6 +3,7 @@ using GeminiWorker.Cli.Modes;
 using GeminiWorker.Cli.Parsing;
 using GeminiWorker.Core.Abstractions;
 using GeminiWorker.Core.Logging;
+using GeminiWorker.Core.Models;
 
 namespace GeminiWorker.Cli;
 
@@ -117,6 +118,22 @@ public static class Program
             return true;
         }
 
+        if (options.ListKeys)
+        {
+            ApiKeysStore store = factory.KeyStoreLoader.Load(
+                factory.Config.ApiKeysPath
+            );
+            foreach (ApiKeyEntry entry in store.Entries)
+            {
+                string defMark = entry.IsDefault ? " [default]" : string.Empty;
+                Console.WriteLine(
+                    $"{entry.Id} ({entry.Platform}){defMark}: " +
+                    $"{entry.Name} - {entry.Description}"
+                );
+            }
+            return true;
+        }
+
         return false;
     }
 
@@ -128,6 +145,8 @@ public static class Program
         Console.WriteLine("  -m, --model <name>        Gemini model override");
         Console.WriteLine("  -p, --personality <name>  Personality preset name");
         Console.WriteLine("  --config <path>           Path to config JSON");
+        Console.WriteLine("  --api-keys <path>         Path to api-keys.json");
+        Console.WriteLine("  --api-key <id>            API key entry ID");
         Console.WriteLine("  --working-dir <path>      Default working directory");
         Console.WriteLine("  --json                    Emit JSON output");
         Console.WriteLine("  --repl                    Start interactive REPL");
@@ -138,6 +157,7 @@ public static class Program
         Console.WriteLine("  --list-tools              List registered tools");
         Console.WriteLine("  --list-personalities      List personality presets");
         Console.WriteLine("  --list-models             List known Gemini models");
+        Console.WriteLine("  --list-keys               List stored API keys");
         Console.WriteLine("  -h, --help                Show this help text");
     }
 

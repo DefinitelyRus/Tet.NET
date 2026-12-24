@@ -34,6 +34,11 @@ public sealed class WorkerServiceFactory
     public IPersonalityLoader PersonalityLoader { get; }
 
     /// <summary>
+    /// API key store loader instance.
+    /// </summary>
+    public IApiKeyStoreLoader KeyStoreLoader { get; }
+
+    /// <summary>
     /// Safety policy evaluating checked tools.
     /// </summary>
     public ISafetyPolicy SafetyPolicy { get; }
@@ -55,6 +60,7 @@ public sealed class WorkerServiceFactory
     private WorkerServiceFactory(
         WorkerConfig config,
         IPersonalityLoader personalityLoader,
+        IApiKeyStoreLoader keyStoreLoader,
         ISafetyPolicy safetyPolicy,
         IReadOnlyList<IWorkerTool> tools,
         IWorkerAgent agent
@@ -62,6 +68,7 @@ public sealed class WorkerServiceFactory
     {
         Config = config;
         PersonalityLoader = personalityLoader;
+        KeyStoreLoader = keyStoreLoader;
         SafetyPolicy = safetyPolicy;
         Tools = tools;
         Agent = agent;
@@ -80,7 +87,13 @@ public sealed class WorkerServiceFactory
     {
         JsonConfigLoader configLoader = new();
         WorkerConfig config = configLoader.Load(options.ConfigPath);
+        if (!string.IsNullOrWhiteSpace(options.ApiKeysPath))
+        {
+            config.ApiKeysPath = options.ApiKeysPath;
+        }
+
         MarkdownPersonalityLoader personalityLoader = new();
+        JsonApiKeyStoreLoader keyStoreLoader = new();
 
         bool nonInteractive = options.McpMode || options.JsonOutput;
         ConsoleConfirmationPrompt prompt = new(nonInteractive);
@@ -91,6 +104,7 @@ public sealed class WorkerServiceFactory
         IReadOnlyList<IWorkerTool> tools = BuildTools(
             config,
             options,
+            keyStoreLoader,
             processRunner,
             httpClient
         );
@@ -101,12 +115,14 @@ public sealed class WorkerServiceFactory
             tools,
             safetyPolicy,
             personalityLoader,
-            config
+            config,
+            keyStoreLoader
         );
 
         WorkerServiceFactory factory = new(
             config,
             personalityLoader,
+            keyStoreLoader,
             safetyPolicy,
             tools,
             agent
@@ -121,6 +137,7 @@ public sealed class WorkerServiceFactory
     private static IReadOnlyList<IWorkerTool> BuildTools(
         WorkerConfig config,
         CliOptions options,
+        IApiKeyStoreLoader keyStoreLoader,
         ProcessRunner processRunner,
         HttpClient httpClient
     )
@@ -136,10 +153,27 @@ public sealed class WorkerServiceFactory
         FileSearchTool searchTool = new(workDir);
         FileWriteTool writeTool = new();
 
-        SerperSearchProvider serper = new(httpClient);
-        FirecrawlSearchProvider firecrawl = new(httpClient);
+        string? serperKey = keyStoreLoader.ResolveKey(
+            "serper",
+            explicitPath: config.ApiKeysPath
+        );
+        string? firecrawlKey = keyStoreLoader.ResolveKey(
+            "firecrawl",
+            explicitPath: config.ApiKeysPath
+        );
+        string? geminiKey = keyStoreLoader.ResolveKey(
+            "gemini",
+            options.ApiKeyId,
+            config.ApiKeysPath
+        );
+
+        SerperSearchProvider serper = new(httpClient, serperKey);
+        FirecrawlSearchProvider firecrawl = new(httpClient, firecrawlKey);
         string groundingModel = options.Model ?? config.DefaultModel;
-        GeminiGroundingSearchProvider grounding = new(groundingModel);
+        GeminiGroundingSearchProvider grounding = new(
+            groundingModel,
+            geminiKey
+        );
         List<IWebSearchProvider> providers = [serper, grounding, firecrawl];
         WebSearchTool webSearchTool = new(providers);
 
