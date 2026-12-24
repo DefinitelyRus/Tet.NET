@@ -39,10 +39,11 @@ public sealed class GoogleGenAiClientAdapter : IGeminiClientAdapter
         string systemInstruction,
         IReadOnlyList<AgentChatMessage> messages,
         IReadOnlyList<IWorkerTool> tools,
+        string? apiKeyOverride = null,
         CancellationToken ct = default
     )
     {
-        string apiKey = ResolveApiKey();
+        string apiKey = ResolveApiKey(apiKeyOverride);
         Client client = new(apiKey: apiKey);
 
         List<Content> contents = MapMessages(messages);
@@ -63,8 +64,13 @@ public sealed class GoogleGenAiClientAdapter : IGeminiClientAdapter
 
     #region Private Helpers
 
-    private string ResolveApiKey()
+    private string ResolveApiKey(string? apiKeyOverride)
     {
+        if (!string.IsNullOrWhiteSpace(apiKeyOverride))
+        {
+            return apiKeyOverride;
+        }
+
         if (!string.IsNullOrWhiteSpace(_explicitApiKey))
         {
             return _explicitApiKey;

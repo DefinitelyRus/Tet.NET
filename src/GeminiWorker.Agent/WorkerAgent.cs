@@ -19,6 +19,7 @@ public sealed class WorkerAgent : IWorkerAgent
     private readonly ISafetyPolicy _safetyPolicy;
     private readonly IPersonalityLoader _personalityLoader;
     private readonly WorkerConfig _config;
+    private readonly IApiKeyStoreLoader? _keyStoreLoader;
 
     #endregion
 
@@ -32,12 +33,14 @@ public sealed class WorkerAgent : IWorkerAgent
     /// <param name="safetyPolicy">Safety policy enforcing tool checks.</param>
     /// <param name="personalityLoader">Loader for personality presets.</param>
     /// <param name="config">Active worker configuration.</param>
+    /// <param name="keyStoreLoader">Optional API key store loader.</param>
     public WorkerAgent(
         IGeminiClientAdapter client,
         IReadOnlyList<IWorkerTool> tools,
         ISafetyPolicy safetyPolicy,
         IPersonalityLoader personalityLoader,
-        WorkerConfig config
+        WorkerConfig config,
+        IApiKeyStoreLoader? keyStoreLoader = null
     )
     {
         _client = client;
@@ -45,6 +48,7 @@ public sealed class WorkerAgent : IWorkerAgent
         _safetyPolicy = safetyPolicy;
         _personalityLoader = personalityLoader;
         _config = config;
+        _keyStoreLoader = keyStoreLoader;
         _toolsByName = tools.ToDictionary(
             tool => tool.Name,
             StringComparer.OrdinalIgnoreCase
@@ -125,6 +129,12 @@ public sealed class WorkerAgent : IWorkerAgent
         CancellationToken ct
     )
     {
+        string? resolvedKey = _keyStoreLoader?.ResolveKey(
+            "gemini",
+            request.ApiKeyId,
+            _config.ApiKeysPath
+        );
+
         for (int step = 0; step < maxSteps; step++)
         {
             AgentModelTurn turn = await _client.GenerateTurnAsync(
@@ -132,6 +142,7 @@ public sealed class WorkerAgent : IWorkerAgent
                 profile.SystemInstruction,
                 history,
                 _tools,
+                resolvedKey,
                 ct
             );
 
