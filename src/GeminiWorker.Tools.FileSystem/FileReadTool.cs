@@ -57,7 +57,11 @@ public sealed class FileReadTool : IWorkerTool
     /// <inheritdoc />
     public string DescribeAction(JsonElement arguments)
     {
-        string path = JsonSchemaHelper.GetString(arguments, "path", string.Empty);
+        string path = JsonSchemaHelper.GetString(
+            arguments,
+            "path",
+            string.Empty
+        );
         return $"Read file '{path}'";
     }
 
@@ -67,7 +71,11 @@ public sealed class FileReadTool : IWorkerTool
         CancellationToken ct = default
     )
     {
-        string path = JsonSchemaHelper.GetString(arguments, "path", string.Empty);
+        string path = JsonSchemaHelper.GetString(
+            arguments,
+            "path",
+            string.Empty
+        );
         if (string.IsNullOrWhiteSpace(path))
         {
             ToolExecutionResult emptyResult = new(

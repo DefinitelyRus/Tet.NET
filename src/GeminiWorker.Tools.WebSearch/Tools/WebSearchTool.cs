@@ -159,7 +159,12 @@ public sealed class WebSearchTool : IWorkerTool
 
     private IWebSearchProvider? SelectProvider(string requested)
     {
-        if (!string.Equals(requested, "auto", StringComparison.OrdinalIgnoreCase))
+        bool isAuto = string.Equals(
+            requested,
+            "auto",
+            StringComparison.OrdinalIgnoreCase
+        );
+        if (!isAuto)
         {
             return _providers.FirstOrDefault(
                 provider => string.Equals(

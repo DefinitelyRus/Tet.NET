@@ -110,7 +110,7 @@ public static class JsonSchemaHelper
     /// </summary>
     /// <param name="args">Arguments JSON element.</param>
     /// <param name="name">Property name to read.</param>
-    /// <returns>The string value, or null when missing or not a string.</returns>
+    /// <returns>The string value, or null when missing.</returns>
     public static string? GetString(JsonElement args, string name)
     {
         if (args.ValueKind != JsonValueKind.Object) return null;

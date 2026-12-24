@@ -223,7 +223,10 @@ public sealed class FileSearchTool : IWorkerTool
         string normalized = path.Replace('\\', '/');
         return normalized.Contains("/bin/", StringComparison.OrdinalIgnoreCase)
             || normalized.Contains("/obj/", StringComparison.OrdinalIgnoreCase)
-            || normalized.Contains("/.git/", StringComparison.OrdinalIgnoreCase);
+            || normalized.Contains(
+                "/.git/",
+                StringComparison.OrdinalIgnoreCase
+            );
     }
 
     private static async Task<string[]> ReadLinesSafeAsync(

@@ -36,7 +36,8 @@ public sealed class SerperSearchProvider : IWebSearchProvider
     )
     {
         _httpClient = httpClient;
-        _apiKey = apiKey ?? Environment.GetEnvironmentVariable("SERPER_API_KEY");
+        _apiKey = apiKey
+            ?? Environment.GetEnvironmentVariable("SERPER_API_KEY");
     }
 
     #endregion

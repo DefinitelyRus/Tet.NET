@@ -23,7 +23,7 @@ public sealed class GeminiGroundingSearchProvider : IWebSearchProvider
     /// Initializes a new instance of
     /// <see cref="GeminiGroundingSearchProvider"/>.
     /// </summary>
-    /// <param name="model">Gemini model supporting Google Search grounding.</param>
+    /// <param name="model">Gemini model supporting Search grounding.</param>
     /// <param name="apiKey">Optional explicit API key override.</param>
     public GeminiGroundingSearchProvider(
         string model = "gemini-2.5-flash",

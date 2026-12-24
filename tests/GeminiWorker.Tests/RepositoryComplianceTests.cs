@@ -116,7 +116,7 @@ public sealed class RepositoryComplianceTests
 
             if (!isComment && nullEqRegex.IsMatch(line))
             {
-                violations.Add($"{rel}:{lineNum} uses == null or != null");
+                violations.Add($"{rel}:{lineNum} uses null equality check");
             }
 
             if (trimmed.StartsWith("catch", StringComparison.Ordinal) &&

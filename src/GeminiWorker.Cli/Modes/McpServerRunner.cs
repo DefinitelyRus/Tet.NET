@@ -160,7 +160,8 @@ public sealed class McpServerRunner
                 break;
 
             default:
-                await WriteErrorAsync(id, -32601, $"Unknown method '{method}'.");
+                string unknown = $"Unknown method '{method}'.";
+                await WriteErrorAsync(id, -32601, unknown);
                 break;
         }
     }

@@ -83,7 +83,7 @@ public sealed class PatternSafetyPolicy : ISafetyPolicy
         if (blocked is not null)
         {
             string message =
-                $"Blocked by safety pattern '{blocked}' for {request.ToolName}.";
+                $"Blocked by pattern '{blocked}' for {request.ToolName}.";
             Log.Warn(message);
             SafetyDecision blockedDecision = new(
                 Allowed: false,

@@ -51,7 +51,11 @@ public sealed class FileWriteTool : IWorkerTool
     /// <inheritdoc />
     public string DescribeAction(JsonElement arguments)
     {
-        string path = JsonSchemaHelper.GetString(arguments, "path", string.Empty);
+        string path = JsonSchemaHelper.GetString(
+            arguments,
+            "path",
+            string.Empty
+        );
         bool append = JsonSchemaHelper.GetBool(arguments, "append", false);
         string verb = append ? "Append to" : "Write";
         return $"{verb} file '{path}'";
@@ -63,7 +67,11 @@ public sealed class FileWriteTool : IWorkerTool
         CancellationToken ct = default
     )
     {
-        string path = JsonSchemaHelper.GetString(arguments, "path", string.Empty);
+        string path = JsonSchemaHelper.GetString(
+            arguments,
+            "path",
+            string.Empty
+        );
         if (string.IsNullOrWhiteSpace(path))
         {
             ToolExecutionResult emptyResult = new(
