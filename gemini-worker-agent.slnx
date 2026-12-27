@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/GeminiWorker.Agent/GeminiWorker.Agent.csproj" />
+    <Project Path="src/GeminiWorker.Api/GeminiWorker.Api.csproj" />
     <Project Path="src/GeminiWorker.Cli/GeminiWorker.Cli.csproj" />
     <Project Path="src/GeminiWorker.Core/GeminiWorker.Core.csproj" />
     <Project Path="src/GeminiWorker.Tools.FileSystem/GeminiWorker.Tools.FileSystem.csproj" />
