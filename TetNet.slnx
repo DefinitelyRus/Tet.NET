@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TetNet.Agent/TetNet.Agent.csproj" />
+    <Project Path="src/TetNet.Api/TetNet.Api.csproj" />
+    <Project Path="src/TetNet.Cli/TetNet.Cli.csproj" />
+    <Project Path="src/TetNet.Core/TetNet.Core.csproj" />
+    <Project Path="src/TetNet.Tools.FileSystem/TetNet.Tools.FileSystem.csproj" />
+    <Project Path="src/TetNet.Tools.Git/TetNet.Tools.Git.csproj" />
+    <Project Path="src/TetNet.Tools.Hid/TetNet.Tools.Hid.csproj" />
+    <Project Path="src/TetNet.Tools.Shell/TetNet.Tools.Shell.csproj" />
+    <Project Path="src/TetNet.Tools.WebSearch/TetNet.Tools.WebSearch.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TetNet.Tests/TetNet.Tests.csproj" />
+  </Folder>
+</Solution>
