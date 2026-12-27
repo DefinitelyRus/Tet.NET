@@ -6,7 +6,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-dotnet publish src/GeminiWorker.Cli/GeminiWorker.Cli.csproj `
+dotnet publish src/TetNet.Cli/TetNet.Cli.csproj `
     -c $Configuration `
     -r $Runtime `
     --self-contained true `
