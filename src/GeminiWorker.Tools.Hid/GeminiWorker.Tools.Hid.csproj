@@ -1,7 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-
-  <ItemGroup>
-    <ProjectReference Include="..\GeminiWorker.Core\GeminiWorker.Core.csproj" />
-  </ItemGroup>
-
-</Project>
