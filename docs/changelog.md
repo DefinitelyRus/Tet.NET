@@ -1,4 +1,4 @@
-# Changelog
+﻿# Changelog
 
 A chronological record of all changes, updates, and additions made to this project.
 
@@ -25,6 +25,17 @@ Changes:
 ```
 
 ## Logs
+
+### 12/27/2026
+
+Added repository guidelines, disclosures, CI workflow, publish script, documentation, and the new GeminiWorker.Api HTTP host.
+
+Changes:
+
+- Added `CONTRIBUTING.md` and `AI_DISCLOSURE.md` guidelines.
+- Added CI workflow and publish script.
+- Added `docs/changelog.md` tracking project updates.
+- Added `GeminiWorker.Api` HTTP host with `/health`, `/tools`, `/run`, and `/batch` endpoints.
 
 ### 12/24/2026
 
