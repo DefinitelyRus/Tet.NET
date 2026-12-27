@@ -27,7 +27,7 @@ required before and during code changes in `gemini-worker-agent`.
 
 ## 4. Minimize Redundant Code
 
-* **Avoid Duplication**: Do not copy-paste similar logic across projects.
+* **Avoid Duplication**: Do not re-engineer similar logic across projects.
 * **Extract Shared Helpers**: Move shared logging, process execution, and JSON
   schema/argument helpers into `GeminiWorker.Core`.
 

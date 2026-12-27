@@ -18,7 +18,8 @@ Each capability lives in its own `.csproj` under one solution
   Grounding, plus programmatic HTML crawl (`HtmlAgilityPack`) and Firecrawl
   scraping.
 - `src/GeminiWorker.Tools.Hid` — AutoHotkey v2 script builder and runner.
-- `src/GeminiWorker.Cli` — Entry point for single-shot CLI, REPL, and `--mcp`.
+- `src/GeminiWorker.Tools.Git` — Git status, diff, and commit tools.
+- `src/GeminiWorker.Cli` — Entry point for single-shot CLI, REPL, batch, and `--mcp`.
 - `tests/GeminiWorker.Tests` — Unit, integration, and compliance tests.
 
 ## API Keys & Environment Variables
@@ -57,6 +58,9 @@ gemini-worker-agent --repl
 
 # Stdio MCP server
 gemini-worker-agent --mcp --auto-approve
+
+# Batch parallel execution
+gemini-worker-agent --batch tasks.json --max-concurrency 4 --timeout 30 --json
 ```
 
 ## CLI Flags
@@ -67,9 +71,12 @@ gemini-worker-agent --mcp --auto-approve
 - `--api-keys <path>` — Path to `api-keys.json`.
 - `--api-key <id>` — Select a specific API key entry by ID or name.
 - `--working-dir <path>` — Default working directory for tool runs.
-- `--json` — Emit structured JSON result on stdout (logs go to stderr).
+- `--json` — Emit structured JSON result (including token usage and estimated cost) on stdout (logs go to stderr).
+- `--batch <path>` — Run tasks from a JSON array or newline-delimited text file in parallel.
+- `--max-concurrency <n>` — Maximum concurrent tasks in batch mode (default `4`).
+- `--timeout <seconds>` — Default per-task timeout in seconds for batch mode.
 - `--repl` — Start interactive chat session.
-- `--mcp` — Run stdio JSON-RPC MCP server (`tools/list`, `tools/call`).
+- `--mcp` — Run stdio JSON-RPC MCP server (`tools/list`, `tools/call`, including `delegate_task` and `batch_delegate`).
 - `--auto-approve` — Approve non-blocked safety-checked tools automatically.
 - `--dry-run` — Preview planned tool calls without executing side effects.
 - `--unrestricted` — Bypass allowlist/blocklist safety checks.
