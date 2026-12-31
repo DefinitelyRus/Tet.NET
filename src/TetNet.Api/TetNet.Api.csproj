@@ -8,6 +8,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\TetNet.Core\TetNet.Core.csproj" />
     <ProjectReference Include="..\TetNet.Agent\TetNet.Agent.csproj" />
     <ProjectReference Include="..\TetNet.Tools.FileSystem\TetNet.Tools.FileSystem.csproj" />

@@ -2,6 +2,7 @@ using TetNet.Api;
 using TetNet.Core.Models;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
+builder.Host.UseWindowsService();
 ApiServiceFactory services = ApiServiceFactory.Create();
 builder.Services.AddSingleton(services);
 
