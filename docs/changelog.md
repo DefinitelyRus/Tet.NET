@@ -15,3 +15,4 @@ Changes:
 - Added cross-platform HID emulation (`IHidBackend`) with `AutoHotkeyHidBackend` on Windows, `YdotoolHidBackend` on Linux (with actionable `/dev/uinput` permission errors), and Docker container detection.
 - Added `Dockerfile` (with `HEALTHCHECK`), `docker-compose.yml`, `deploy/tetnet-api.service` for Linux `systemd`, and Windows Service support in `TetNet.Api`.
 - Updated unit tests and `README.md` documentation.
+- Updated the target framework to `.NET 11` (`net11.0`) and fixed code style compliance across all projects.
