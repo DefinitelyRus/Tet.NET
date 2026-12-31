@@ -53,6 +53,7 @@ public sealed class EnvApiKeyStoreLoader : IApiKeyStoreLoader
                 }
             }
         }
+
         catch (Exception ex)
         {
             Log.Warn($"Failed to load .env '{resolvedPath}': {ex.Message}");
@@ -79,7 +80,10 @@ public sealed class EnvApiKeyStoreLoader : IApiKeyStoreLoader
             );
             if (byId is not null) return byId.ApiKey;
 
-            string? envById = ResolveNamedEnvironmentFallback(platform, entryId);
+            string? envById = ResolveNamedEnvironmentFallback(
+                platform,
+                entryId
+            );
             if (!string.IsNullOrWhiteSpace(envById)) return envById;
         }
 
@@ -208,7 +212,11 @@ public sealed class EnvApiKeyStoreLoader : IApiKeyStoreLoader
         entry = null;
         if (string.IsNullOrWhiteSpace(value)) return false;
 
-        if (string.Equals(key, "GOOGLE_API_KEY", StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(
+                key,
+                "GOOGLE_API_KEY",
+                StringComparison.OrdinalIgnoreCase
+            ))
         {
             entry = new ApiKeyEntry
             {
@@ -291,7 +299,10 @@ public sealed class EnvApiKeyStoreLoader : IApiKeyStoreLoader
         {
             "gemini" => [$"GEMINI_GPK_{upperId}", $"GEMINI_API_KEY_{upperId}"],
             "serper" => [$"SERPER_GWA_{upperId}", $"SERPER_API_KEY_{upperId}"],
-            "firecrawl" => [$"FIRECRAWL_GWA_{upperId}", $"FIRECRAWL_API_KEY_{upperId}"],
+            "firecrawl" => [
+                $"FIRECRAWL_GWA_{upperId}",
+                $"FIRECRAWL_API_KEY_{upperId}"
+            ],
             _ => [$"{platform.ToUpperInvariant()}_API_KEY_{upperId}"]
         };
 

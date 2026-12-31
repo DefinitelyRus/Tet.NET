@@ -99,7 +99,11 @@ public sealed class ConfigurationTests
             string? defaultKey = loader.ResolveKey("gemini", null, tempFile);
             string? freeKey = loader.ResolveKey("gemini", "free", tempFile);
             string? serperKey = loader.ResolveKey("serper", null, tempFile);
-            string? firecrawlKey = loader.ResolveKey("firecrawl", null, tempFile);
+            string? firecrawlKey = loader.ResolveKey(
+                "firecrawl",
+                null,
+                tempFile
+            );
 
             Assert.Equal("key-personal", defaultKey);
             Assert.Equal("key-free", freeKey);

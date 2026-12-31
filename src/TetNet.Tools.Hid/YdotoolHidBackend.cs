@@ -16,7 +16,7 @@ public sealed class YdotoolHidBackend : IHidBackend
         if (HidEnvironment.IsRunningInDocker())
         {
             unavailableReason =
-                "HID emulation is unavailable: running inside a Docker container.";
+                "HID emulation is unavailable: running inside Docker.";
             return false;
         }
 
@@ -37,7 +37,10 @@ public sealed class YdotoolHidBackend : IHidBackend
         CancellationToken ct
     )
     {
-        if (!YdotoolLocator.TryLocate(out string? ydotoolPath, out string? reason) ||
+        if (!YdotoolLocator.TryLocate(
+                out string? ydotoolPath,
+                out string? reason
+            ) ||
             ydotoolPath is null)
         {
             return (false, reason ?? "ydotool is unavailable.");
@@ -65,7 +68,8 @@ public sealed class YdotoolHidBackend : IHidBackend
         string stderr = await process.StandardError.ReadToEndAsync(ct);
         if (process.ExitCode != 0)
         {
-            return (false, $"ydotool exited with code {process.ExitCode}: {stderr}".Trim());
+            string err = $"ydotool exited ({process.ExitCode}): {stderr}";
+            return (false, err.Trim());
         }
 
         return (true, $"Executed ydotool {string.Join(' ', args)}");

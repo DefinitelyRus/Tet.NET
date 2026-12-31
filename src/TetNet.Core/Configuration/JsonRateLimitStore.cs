@@ -103,8 +103,12 @@ public sealed class JsonRateLimitStore : IRateLimitStore
 
     #region Private Helpers
 
-    private static string BuildKey(string platform, string keyId) =>
-        $"{platform.Trim().ToLowerInvariant()}:{keyId.Trim().ToLowerInvariant()}";
+    private static string BuildKey(string platform, string keyId)
+    {
+        string p = platform.Trim().ToLowerInvariant();
+        string k = keyId.Trim().ToLowerInvariant();
+        return $"{p}:{k}";
+    }
 
     private static string? ResolveWritablePath(string? explicitPath)
     {
@@ -141,6 +145,7 @@ public sealed class JsonRateLimitStore : IRateLimitStore
             );
             return candidate;
         }
+
         catch
         {
             return null;
@@ -172,6 +177,7 @@ public sealed class JsonRateLimitStore : IRateLimitStore
                 }
             }
         }
+
         catch (Exception ex)
         {
             Log.Warn($"Failed to load rate limits '{_filePath}': {ex.Message}");
@@ -189,9 +195,13 @@ public sealed class JsonRateLimitStore : IRateLimitStore
                 List<KeyRateLimitState> active = _limits.Values
                     .Where(s => s.LimitedUntilUtc > DateTimeOffset.UtcNow)
                     .ToList();
-                string json = JsonSerializer.Serialize(active, SerializerOptions);
+                string json = JsonSerializer.Serialize(
+                    active,
+                    SerializerOptions
+                );
                 File.WriteAllText(_filePath, json);
             }
+
             catch (Exception ex)
             {
                 Log.Warn($"Failed to save rate limits '{_filePath}': {ex.Message}");

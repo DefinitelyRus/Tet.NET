@@ -15,7 +15,7 @@ public sealed class AutoHotkeyHidBackend : IHidBackend
         if (HidEnvironment.IsRunningInDocker())
         {
             unavailableReason =
-                "HID emulation is unavailable: running inside a Docker container.";
+                "HID emulation is unavailable: running inside Docker.";
             return false;
         }
 
@@ -29,7 +29,7 @@ public sealed class AutoHotkeyHidBackend : IHidBackend
         if (new AhkLocator().Locate() is null)
         {
             unavailableReason =
-                "HID emulation is unavailable: AutoHotkey v2 executable was not found.";
+                "HID emulation is unavailable: AutoHotkey v2 not found.";
             return false;
         }
 

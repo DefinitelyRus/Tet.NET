@@ -69,15 +69,16 @@ public sealed class HidToolTests
     [Fact]
     public void HidEnvironment_DetectsDocker_WhenEnvVarSet()
     {
-        string? prev = Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER");
+        const string key = "DOTNET_RUNNING_IN_CONTAINER";
+        string? prev = Environment.GetEnvironmentVariable(key);
         try
         {
-            Environment.SetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER", "true");
+            Environment.SetEnvironmentVariable(key, "true");
             Assert.True(HidEnvironment.IsRunningInDocker());
         }
         finally
         {
-            Environment.SetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER", prev);
+            Environment.SetEnvironmentVariable(key, prev);
         }
     }
 
@@ -87,8 +88,14 @@ public sealed class HidToolTests
     [Fact]
     public void YdotoolCommandBuilder_BuildsExpectedArgs()
     {
-        string[] typeArgs = YdotoolCommandBuilder.BuildArguments("type", "hello");
-        string[] moveArgs = YdotoolCommandBuilder.BuildArguments("mousemove", "100,200");
+        string[] typeArgs = YdotoolCommandBuilder.BuildArguments(
+            "type",
+            "hello"
+        );
+        string[] moveArgs = YdotoolCommandBuilder.BuildArguments(
+            "mousemove",
+            "100,200"
+        );
 
         Assert.Equal(["type", "hello"], typeArgs);
         Assert.Equal(["mousemove", "100", "200"], moveArgs);

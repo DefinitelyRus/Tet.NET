@@ -42,10 +42,11 @@ public sealed class AgentProfileLoader
             try
             {
                 string json = File.ReadAllText(file);
-                AgentProfile? profile = JsonSerializer.Deserialize<AgentProfile>(
-                    json,
-                    SerializerOptions
-                );
+                AgentProfile? profile =
+                    JsonSerializer.Deserialize<AgentProfile>(
+                        json,
+                        SerializerOptions
+                    );
                 if (profile is null || string.IsNullOrWhiteSpace(profile.Name))
                 {
                     continue;
@@ -53,6 +54,7 @@ public sealed class AgentProfileLoader
 
                 profiles[profile.Name] = profile;
             }
+
             catch (Exception ex)
             {
                 Log.Warn($"Failed to load profile '{file}': {ex.Message}");

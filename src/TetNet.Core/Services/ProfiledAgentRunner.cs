@@ -89,7 +89,8 @@ public sealed class ProfiledAgentRunner
         {
             waitDuration = TimeSpan.Zero;
             userMessage =
-                $"Primary key '{keyId}' hit {kind} rate limit; switching to '{profile.FallbackKeyId}'.";
+                $"Primary key '{keyId}' hit {kind} rate limit; " +
+                $"switching to '{profile.FallbackKeyId}'.";
             return true;
         }
 
@@ -97,7 +98,8 @@ public sealed class ProfiledAgentRunner
         {
             waitDuration = TimeSpan.FromSeconds(profile.MinuteLimitWaitSeconds);
             userMessage =
-                $"Key '{keyId}' hit 1-minute rate limit; waiting {profile.MinuteLimitWaitSeconds}s.";
+                $"Key '{keyId}' hit 1-minute rate limit; " +
+                $"waiting {profile.MinuteLimitWaitSeconds}s.";
             return true;
         }
 
@@ -105,13 +107,15 @@ public sealed class ProfiledAgentRunner
         {
             waitDuration = TimeSpan.FromHours(profile.DayLimitRetryHours);
             userMessage =
-                $"Key '{keyId}' hit day-long rate limit; awaiting lift (retrying in {profile.DayLimitRetryHours}h).";
+                $"Key '{keyId}' hit day-long rate limit; " +
+                $"retrying in {profile.DayLimitRetryHours}h.";
             return true;
         }
 
         waitDuration = TimeSpan.Zero;
         userMessage =
-            $"Profile '{profile.Name}' hit day-long rate limit on '{keyId}'. Please switch to another profile or pass --await-rate-limit.";
+            $"Profile '{profile.Name}' hit day-long rate limit on '{keyId}'. " +
+            "Switch profiles or pass --await-rate-limit.";
         return false;
     }
 

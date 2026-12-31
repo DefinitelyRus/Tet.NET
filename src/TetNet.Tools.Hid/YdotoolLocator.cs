@@ -19,12 +19,14 @@ public static class YdotoolLocator
         if (ydotoolPath is null)
         {
             unavailableReason =
-                "HID emulation is unavailable: 'ydotool' was not found in PATH. " +
-                "Install it with your package manager (e.g. 'sudo apt install ydotool' or 'sudo pacman -S ydotool') and start 'ydotoold'.";
+                "HID emulation is unavailable: 'ydotool' was not found in " +
+                "PATH. Install it (e.g. 'sudo apt install ydotool' or " +
+                "'sudo pacman -S ydotool') and start 'ydotoold'.";
             return false;
         }
 
-        string? socketPath = Environment.GetEnvironmentVariable("YDOTOOL_SOCKET");
+        string? socketPath =
+            Environment.GetEnvironmentVariable("YDOTOOL_SOCKET");
         bool hasSocket = !string.IsNullOrWhiteSpace(socketPath) &&
             File.Exists(socketPath);
         bool hasUinput = File.Exists("/dev/uinput");
@@ -32,17 +34,19 @@ public static class YdotoolLocator
         if (!hasSocket && !hasUinput)
         {
             unavailableReason =
-                "HID emulation is unavailable: neither /dev/uinput nor YDOTOOL_SOCKET is accessible. " +
-                "Suggestion: ensure the 'uinput' kernel module is loaded ('sudo modprobe uinput') and 'ydotoold' is running.";
+                "HID emulation is unavailable: neither /dev/uinput nor " +
+                "YDOTOOL_SOCKET is accessible. Suggestion: load the 'uinput' " +
+                "kernel module ('sudo modprobe uinput') and start 'ydotoold'.";
             return false;
         }
 
         if (hasUinput && !CanOpenForWrite("/dev/uinput") && !hasSocket)
         {
             unavailableReason =
-                "HID emulation is unavailable: permission denied accessing /dev/uinput. " +
-                "Workaround: add your user to the 'input' group ('sudo usermod -aG input $USER'), " +
-                "create a udev rule for /dev/uinput (MODE=\"0660\", GROUP=\"input\"), or run 'ydotoold' as a system service.";
+                "HID emulation is unavailable: permission denied accessing " +
+                "/dev/uinput. Workaround: add your user to 'input' " +
+                "('sudo usermod -aG input $USER'), add a udev rule, or " +
+                "run 'ydotoold' as a system service.";
             return false;
         }
 
@@ -81,6 +85,7 @@ public static class YdotoolLocator
             );
             return true;
         }
+
         catch
         {
             return false;
