@@ -1,104 +1,81 @@
-# Swarm It!
+# Swarm-It (TetNet)
 
-A modular .NET 10 (LTS) CLI and stdio MCP server that lets Antigravity or other
-agents delegate elementary tasks to pay-as-you-go Gemini API models.
+A modular .NET 10 agentic framework with CLI, HTTP API, MCP server, programmatic agent profiles, and cross-platform tools.
 
-## Architecture
+## Subprojects
 
-Each capability lives in its own `.csproj` under one solution
-(`gemini-worker-agent.slnx`):
+- **TetNet.Core**: Core models, `.env` API key loader (`EnvApiKeyStoreLoader`), agent profiles (`budgie`, `parrot`, `maya`), and service-wide rate-limit tracking (`JsonRateLimitStore`).
+- **TetNet.Agent**: Agent execution loop, tool dispatch, and conversation management.
+- **TetNet.Api**: ASP.NET Core HTTP API host (`/health`, `/tools`, `/run`) with Docker and Windows Service support.
+- **TetNet.Cli**: Interactive/single-shot CLI and MCP server (`--mcp`) with `--profile`, `--await-rate-limit`, and `--env-file`.
+- **TetNet.Tools.FileSystem / Git / Shell / WebSearch / Hid**: Built-in tool implementations, including cross-platform HID emulation (`AutoHotkeyHidBackend` on Windows, `YdotoolHidBackend` on Linux).
 
-- `src/GeminiWorker.Core` — Shared contracts, models, config/personality
-  loaders, logging, process execution, JSON helpers, and safety policy.
-- `src/GeminiWorker.Agent` — `Google.GenAI` SDK adapter and multi-step
-  tool-calling loop.
-- `src/GeminiWorker.Tools.Shell` — Command execution (`pwsh`, `cmd`, or `sh`).
-- `src/GeminiWorker.Tools.FileSystem` — Scoped read, list, search, and write.
-- `src/GeminiWorker.Tools.WebSearch` — Search via Serper, Firecrawl, or Gemini
-  Grounding, plus programmatic HTML crawl (`HtmlAgilityPack`) and Firecrawl
-  scraping.
-- `src/GeminiWorker.Tools.Hid` — AutoHotkey v2 script builder and runner.
-- `src/GeminiWorker.Tools.Git` — Git status, diff, and commit tools.
-- `src/GeminiWorker.Cli` — Entry point for single-shot CLI, REPL, batch, and `--mcp`.
-- `tests/GeminiWorker.Tests` — Unit, integration, and compliance tests.
+## Prerequisites
 
-## API Keys & Environment Variables
+- [.NET 10 SDK](https://dotnet.microsoft.com/download)
+- `git`
+- **Optional (Linux HID)**: `ydotool` and `ydotoold` with write access to `/dev/uinput`
+- **Optional (Windows HID)**: AutoHotkey v2
+- **Optional (Containers)**: Docker and Docker Compose
 
-Store multiple API keys (including multiple keys per provider) in
-`config/api-keys.json` (gitignored; see `config/api-keys.example.json`), or
-add entries interactively with:
-
-```powershell
-pwsh -File scripts/add-api-key.ps1
-```
-
-Select a specific entry with `--api-key <id>` or list entries with
-`--list-keys`. If no JSON entry matches, the agent falls back to:
-
-| Variable | Purpose |
-| --- | --- |
-| `GEMINI_API_KEY` | Gemini agent calls and Grounding search (`GOOGLE_API_KEY` fallback). |
-| `SERPER_API_KEY` | Optional for Serper web search provider. |
-| `FIRECRAWL_API_KEY` | Optional for Firecrawl web search and scrape/crawl. |
-
-## Usage
+## Quick Start (from `~`)
 
 ```bash
-# Single-shot CLI
-gemini-worker-agent "Summarize error.log" --model gemini-2.5-flash --personality concise
+# Clone and enter the repository
+git clone https://github.com/DefinitelyRus/swarm-it.git ~/swarm-it && cd ~/swarm-it
 
-# Structured JSON output
-gemini-worker-agent "List C# files" --json --auto-approve
+# Create .env from the example and add your keys
+cp .env.example .env
+# Or use the interactive helper:
+./scripts/add-api-key.sh
 
-# Dry-run preview
-gemini-worker-agent "Create note.txt" --dry-run
+# Build and run the CLI
+dotnet run --project src/TetNet.Cli -- --profile budgie --prompt "Hello!"
 
-# Interactive REPL
-gemini-worker-agent --repl
-
-# Stdio MCP server
-gemini-worker-agent --mcp --auto-approve
-
-# Batch parallel execution
-gemini-worker-agent --batch tasks.json --max-concurrency 4 --timeout 30 --json
+# Or run the HTTP API
+dotnet run --project src/TetNet.Api
 ```
 
-## CLI Flags
+## `.env` Key Configuration
 
-- `--model <name>` — Override default Gemini model.
-- `--personality <name>` — Select Markdown preset from `personalities/`.
-- `--config <path>` — Path to `worker-config.json`.
-- `--api-keys <path>` — Path to `api-keys.json`.
-- `--api-key <id>` — Select a specific API key entry by ID or name.
-- `--working-dir <path>` — Default working directory for tool runs.
-- `--json` — Emit structured JSON result (including token usage and estimated cost) on stdout (logs go to stderr).
-- `--batch <path>` — Run tasks from a JSON array or newline-delimited text file in parallel.
-- `--max-concurrency <n>` — Maximum concurrent tasks in batch mode (default `4`).
-- `--timeout <seconds>` — Default per-task timeout in seconds for batch mode.
-- `--repl` — Start interactive chat session.
-- `--mcp` — Run stdio JSON-RPC MCP server (`tools/list`, `tools/call`, including `delegate_task` and `batch_delegate`).
-- `--auto-approve` — Approve non-blocked safety-checked tools automatically.
-- `--dry-run` — Preview planned tool calls without executing side effects.
-- `--unrestricted` — Bypass allowlist/blocklist safety checks.
-- `--list-tools`, `--list-personalities`, `--list-models`, `--list-keys`, `--help`.
+Store API keys in `.env` at the repository root (or pass `--env-file <path>`):
 
-## MCP Integration
+- `GEMINI_GPK`: Default/paid Gemini API key
+- `GEMINI_GPK_FREE`: Free-tier Gemini API key
+- `GOOGLE_API_KEY`: Optional fallback Gemini key
+- `SERPER_GWA`: Serper web search key
+- `FIRECRAWL_GWA`: Firecrawl key
 
-Add the server to your MCP client configuration:
+## Agent Profiles
 
-```json
-{
-  "mcpServers": {
-    "gemini-worker-agent": {
-      "command": "E:\\projects\\software\\gemini-worker-agent\\src\\GeminiWorker.Cli\\bin\\Release\\net10.0\\gemini-worker-agent.exe",
-      "args": ["--mcp", "--auto-approve"]
-    }
-  }
-}
+Profiles are defined in `config/profiles/*.json`:
+
+- **`budgie`**: Uses `gemini-3.5-flash-lite` on `GEMINI_GPK_FREE`. Waits 60s on 1-minute limits; on day-long limits, waits/retries every 3h if `--await-rate-limit` is set, otherwise asks the user/parent agent to switch profiles.
+- **`parrot`**: Uses `gemini-3.5-flash-lite` on `GEMINI_GPK_FREE` and automatically switches to `GEMINI_GPK` when rate-limited, retrying `GEMINI_GPK_FREE` after 60s (or 24h).
+- **`maya`**: Uses `gemini-3.5-flash-lite` on `GEMINI_GPK` only; preferred for private Git repositories or personal information.
+
+Service-wide rate-limit flags are stored in `data/rate-limits.json` (or `TETNET_RATE_LIMITS_PATH`) and fall back to in-memory storage if no writable path is available.
+
+## Docker & OS Services
+
+### Docker Compose
+
+```bash
+cd ~/swarm-it && docker compose up -d --build
 ```
 
-## Enforcement Rules
+`docker-compose.yml` mounts `./config` and `./personalities` read-only and `./data:/app/data` read-write so `rate-limits.json` persists across restarts.
 
-- [Code Style](docs/code_style.md)
-- [Git Style](docs/git_style.md)
-- [Anti-Codeslop](docs/anti-codeslop.md)
+### Linux (`systemd`)
+
+```bash
+sudo cp ~/swarm-it/deploy/tetnet-api.service /etc/systemd/system/
+sudo systemctl daemon-reload && sudo systemctl enable --now tetnet-api
+```
+
+### Windows Service
+
+```powershell
+sc.exe create TetNetApi binPath= "C:\path\to\TetNet.Api.exe" start= auto
+sc.exe start TetNetApi
+```

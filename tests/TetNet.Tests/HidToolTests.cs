@@ -63,5 +63,36 @@ public sealed class HidToolTests
         Assert.Contains("WinActivate(\"Notepad\")", script);
     }
 
+    /// <summary>
+    /// Verifies Docker detection when DOTNET_RUNNING_IN_CONTAINER is set.
+    /// </summary>
+    [Fact]
+    public void HidEnvironment_DetectsDocker_WhenEnvVarSet()
+    {
+        string? prev = Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER");
+        try
+        {
+            Environment.SetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER", "true");
+            Assert.True(HidEnvironment.IsRunningInDocker());
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER", prev);
+        }
+    }
+
+    /// <summary>
+    /// Verifies ydotool CLI argument generation.
+    /// </summary>
+    [Fact]
+    public void YdotoolCommandBuilder_BuildsExpectedArgs()
+    {
+        string[] typeArgs = YdotoolCommandBuilder.BuildArguments("type", "hello");
+        string[] moveArgs = YdotoolCommandBuilder.BuildArguments("mousemove", "100,200");
+
+        Assert.Equal(["type", "hello"], typeArgs);
+        Assert.Equal(["mousemove", "100", "200"], moveArgs);
+    }
+
     #endregion
 }

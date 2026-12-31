@@ -81,45 +81,30 @@ public sealed class ConfigurationTests
     /// Verifies multiple keys per platform resolve by default or explicit ID.
     /// </summary>
     [Fact]
-    public void JsonApiKeyStoreLoader_ResolvesMultipleKeysForSamePlatform()
+    public void EnvApiKeyStoreLoader_ResolvesMultipleKeysForSamePlatform()
     {
         string tempFile = Path.GetTempFileName();
         try
         {
-            string json = """
-                {
-                  "entries": [
-                    {
-                      "id": "gemini-work",
-                      "name": "Work Gemini",
-                      "platform": "gemini",
-                      "description": "Work PAYG key",
-                      "apiKey": "key-work",
-                      "isDefault": false
-                    },
-                    {
-                      "id": "gemini-personal",
-                      "name": "Personal Gemini",
-                      "platform": "gemini",
-                      "description": "Personal PAYG key",
-                      "apiKey": "key-personal",
-                      "isDefault": true
-                    }
-                  ]
-                }
+            string envContent = """
+                # Comment line
+                export GEMINI_GPK="key-personal"
+                GEMINI_GPK_FREE='key-free'
+                SERPER_GWA=key-serper
+                FIRECRAWL_GWA="key-firecrawl"
                 """;
-            File.WriteAllText(tempFile, json);
+            File.WriteAllText(tempFile, envContent);
 
-            JsonApiKeyStoreLoader loader = new();
+            EnvApiKeyStoreLoader loader = new();
             string? defaultKey = loader.ResolveKey("gemini", null, tempFile);
-            string? workKey = loader.ResolveKey(
-                "gemini",
-                "gemini-work",
-                tempFile
-            );
+            string? freeKey = loader.ResolveKey("gemini", "free", tempFile);
+            string? serperKey = loader.ResolveKey("serper", null, tempFile);
+            string? firecrawlKey = loader.ResolveKey("firecrawl", null, tempFile);
 
             Assert.Equal("key-personal", defaultKey);
-            Assert.Equal("key-work", workKey);
+            Assert.Equal("key-free", freeKey);
+            Assert.Equal("key-serper", serperKey);
+            Assert.Equal("key-firecrawl", firecrawlKey);
         }
 
         finally
