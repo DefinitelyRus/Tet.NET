@@ -11,8 +11,8 @@ platform="$(echo "${platform}" | tr '[:upper:]' '[:lower:]')"
 
 case "${platform}" in
     gemini) base_var="GEMINI_GPK" ;;
-    serper) base_var="SERPER_GWA" ;;
-    firecrawl) base_var="FIRECRAWL_GWA" ;;
+    serper) base_var="SERPER_SWARM" ;;
+    firecrawl) base_var="FIRECRAWL_SWARM" ;;
     *) base_var="$(echo "${platform}" | tr '[:lower:]' '[:upper:]')_API_KEY" ;;
 esac
 

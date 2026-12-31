@@ -16,3 +16,4 @@ Changes:
 - Added `Dockerfile` (with `HEALTHCHECK`), `docker-compose.yml`, `deploy/swarm-it-api.service` for Linux `systemd`, and Windows Service support in `Swarm.Api`.
 - Updated unit tests and `README.md` documentation.
 - Updated the target framework to `.NET 11` (`net11.0`) and fixed code style compliance across all projects.
+- Renamed all `TetNet` and `GWA` references to `Swarm`, `Swarm It`, and `swarm-it` (including `SERPER_SWARM` and `FIRECRAWL_SWARM`).

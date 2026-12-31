@@ -90,8 +90,8 @@ public sealed class ConfigurationTests
                 # Comment line
                 export GEMINI_GPK="key-personal"
                 GEMINI_GPK_FREE='key-free'
-                SERPER_GWA=key-serper
-                FIRECRAWL_GWA="key-firecrawl"
+                SERPER_SWARM=key-serper
+                FIRECRAWL_SWARM="key-firecrawl"
                 """;
             File.WriteAllText(tempFile, envContent);
 

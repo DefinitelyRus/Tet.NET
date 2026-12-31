@@ -18,8 +18,8 @@ public sealed class EnvApiKeyStoreLoader : IApiKeyStoreLoader
     private static readonly (string Prefix, string Platform)[] KeyPrefixes =
     [
         ("GEMINI_GPK", "gemini"),
-        ("SERPER_GWA", "serper"),
-        ("FIRECRAWL_GWA", "firecrawl"),
+        ("SERPER_SWARM", "serper"),
+        ("FIRECRAWL_SWARM", "firecrawl"),
         ("GEMINI_API_KEY", "gemini"),
         ("SERPER_API_KEY", "serper"),
         ("FIRECRAWL_API_KEY", "firecrawl")
@@ -298,9 +298,12 @@ public sealed class EnvApiKeyStoreLoader : IApiKeyStoreLoader
         string[] candidates = normalized switch
         {
             "gemini" => [$"GEMINI_GPK_{upperId}", $"GEMINI_API_KEY_{upperId}"],
-            "serper" => [$"SERPER_GWA_{upperId}", $"SERPER_API_KEY_{upperId}"],
+            "serper" => [
+                $"SERPER_SWARM_{upperId}",
+                $"SERPER_API_KEY_{upperId}"
+            ],
             "firecrawl" => [
-                $"FIRECRAWL_GWA_{upperId}",
+                $"FIRECRAWL_SWARM_{upperId}",
                 $"FIRECRAWL_API_KEY_{upperId}"
             ],
             _ => [$"{platform.ToUpperInvariant()}_API_KEY_{upperId}"]
@@ -321,8 +324,11 @@ public sealed class EnvApiKeyStoreLoader : IApiKeyStoreLoader
         string[] candidates = normalized switch
         {
             "gemini" => ["GEMINI_GPK", "GEMINI_API_KEY", "GOOGLE_API_KEY"],
-            "serper" => ["SERPER_GWA", "SERPER_API_KEY"],
-            "firecrawl" => ["FIRECRAWL_GWA", "FIRECRAWL_API_KEY"],
+            "serper" => ["SERPER_SWARM", "SERPER_API_KEY"],
+            "firecrawl" => [
+                "FIRECRAWL_SWARM",
+                "FIRECRAWL_API_KEY"
+            ],
             _ => [$"{platform.ToUpperInvariant()}_API_KEY"]
         };
 

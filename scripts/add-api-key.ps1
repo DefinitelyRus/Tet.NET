@@ -17,8 +17,8 @@ $platform = $platform.Trim().ToLowerInvariant()
 
 $baseVar = switch ($platform) {
     "gemini"    { "GEMINI_GPK" }
-    "serper"    { "SERPER_GWA" }
-    "firecrawl" { "FIRECRAWL_GWA" }
+    "serper"    { "SERPER_SWARM" }
+    "firecrawl" { "FIRECRAWL_SWARM" }
     default     { "$($platform.ToUpperInvariant())_API_KEY" }
 }
 

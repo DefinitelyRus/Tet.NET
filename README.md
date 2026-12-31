@@ -43,8 +43,8 @@ Store API keys in `.env` at the repository root (or pass `--env-file <path>`):
 - `GEMINI_GPK`: Default/paid Gemini API key
 - `GEMINI_GPK_FREE`: Free-tier Gemini API key
 - `GOOGLE_API_KEY`: Optional fallback Gemini key
-- `SERPER_GWA`: Serper web search key
-- `FIRECRAWL_GWA`: Firecrawl key
+- `SERPER_SWARM`: Serper web search key
+- `FIRECRAWL_SWARM`: Firecrawl key
 
 ## Agent Profiles
 
