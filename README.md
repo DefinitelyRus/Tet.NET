@@ -1,4 +1,4 @@
-# gemini-worker-agent
+# Swarm It!
 
 A modular .NET 10 (LTS) CLI and stdio MCP server that lets Antigravity or other
 agents delegate elementary tasks to pay-as-you-go Gemini API models.
