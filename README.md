@@ -1,6 +1,6 @@
 # Swarm-It (TetNet)
 
-A modular .NET 10 agentic framework with CLI, HTTP API, MCP server, programmatic agent profiles, and cross-platform tools.
+A modular .NET 11 agentic framework with CLI, HTTP API, MCP server, programmatic agent profiles, and cross-platform tools.
 
 ## Subprojects
 
@@ -12,7 +12,7 @@ A modular .NET 10 agentic framework with CLI, HTTP API, MCP server, programmatic
 
 ## Prerequisites
 
-- [.NET 10 SDK](https://dotnet.microsoft.com/download)
+- [.NET 11 SDK](https://dotnet.microsoft.com/download)
 - `git`
 - **Optional (Linux HID)**: `ydotool` and `ydotoold` with write access to `/dev/uinput`
 - **Optional (Windows HID)**: AutoHotkey v2
