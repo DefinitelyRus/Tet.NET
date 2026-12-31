@@ -1,121 +1,71 @@
 <#
 .SYNOPSIS
-    Interactively adds or updates an API key entry in config/api-keys.json.
+    Interactively adds or updates an API key entry in .env.
 #>
-
-[CmdletBinding()]
 param(
-    [string]$ConfigPath = ""
+    [string]$EnvPath
 )
 
-$ErrorActionPreference = "Stop"
-
 $repoRoot = Split-Path -Parent $PSScriptRoot
-if ([string]::IsNullOrWhiteSpace($ConfigPath)) {
-    $ConfigPath = Join-Path $repoRoot "config\api-keys.json"
+if ([string]::IsNullOrWhiteSpace($EnvPath)) {
+    $EnvPath = Join-Path $repoRoot ".env"
 }
 
-$configDir = Split-Path -Parent $ConfigPath
-if (-not (Test-Path $configDir)) {
-    New-Item -ItemType Directory -Path $configDir -Force | Out-Null
+$platform = Read-Host "Platform (gemini, serper, firecrawl) [gemini]"
+if ([string]::IsNullOrWhiteSpace($platform)) { $platform = "gemini" }
+$platform = $platform.Trim().ToLowerInvariant()
+
+$baseVar = switch ($platform) {
+    "gemini"    { "GEMINI_GPK" }
+    "serper"    { "SERPER_GWA" }
+    "firecrawl" { "FIRECRAWL_GWA" }
+    default     { "$($platform.ToUpperInvariant())_API_KEY" }
 }
 
-function Read-RequiredInput {
-    param([string]$PromptText)
-
-    while ($true) {
-        $value = Read-Host $PromptText
-        if (-not [string]::IsNullOrWhiteSpace($value)) {
-            return $value.Trim()
-        }
-        Write-Host "Value cannot be empty. Please try again." -ForegroundColor Yellow
-    }
+$entryId = Read-Host "Entry ID (leave blank for default)"
+if (-not [string]::IsNullOrWhiteSpace($entryId)) {
+    $varName = "${baseVar}_$($entryId.Trim().ToUpperInvariant())"
+} else {
+    $varName = $baseVar
 }
 
-Write-Host "=== Add API Key Entry ===" -ForegroundColor Cyan
-Write-Host "Common platforms: gemini, serper, firecrawl"
-$platform = (Read-RequiredInput -PromptText "Platform").ToLowerInvariant()
-$name = Read-RequiredInput -PromptText "Display Name"
-$id = Read-RequiredInput -PromptText "Unique ID (e.g. gemini-work)"
-
-$description = ""
-while ($true) {
-    $description = Read-RequiredInput -PromptText "Purpose Description (max 120 chars)"
-    if ($description.Length -le 120) {
-        break
-    }
-    Write-Host "Description is $($description.Length) chars; max is 120." -ForegroundColor Yellow
-}
-
-$secureKey = Read-Host "API Key" -AsSecureString
+$secureKey = Read-Host "API Key for $varName" -AsSecureString
 $bstr = [System.Runtime.InteropServices.Marshal]::SecureStringToBSTR($secureKey)
-try {
-    $apiKey = [System.Runtime.InteropServices.Marshal]::PtrToStringAuto($bstr)
-}
-finally {
-    [System.Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr)
-}
+$apiKey = [System.Runtime.InteropServices.Marshal]::PtrToStringAuto($bstr)
+[System.Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr)
 
 if ([string]::IsNullOrWhiteSpace($apiKey)) {
-    throw "API Key cannot be empty."
+    Write-Error "API Key cannot be empty."
+    exit 1
 }
 
-$defaultAnswer = Read-Host "Set as default for '$platform'? [y/N]"
-$isDefault = $defaultAnswer.Trim().ToLowerInvariant() -in @("y", "yes")
+if (-not (Test-Path $EnvPath)) {
+    New-Item -ItemType File -Path $EnvPath -Force | Out-Null
+}
 
-$entries = New-Object System.Collections.ArrayList
-if (Test-Path $ConfigPath) {
-    $rawJson = Get-Content -Path $ConfigPath -Raw
-    if (-not [string]::IsNullOrWhiteSpace($rawJson)) {
-        $parsed = $rawJson | ConvertFrom-Json
-        if ($null -ne $parsed.entries) {
-            foreach ($item in $parsed.entries) {
-                [void]$entries.Add([PSCustomObject]@{
-                    id          = [string]$item.id
-                    name        = [string]$item.name
-                    platform    = [string]$item.platform
-                    description = [string]$item.description
-                    apiKey      = [string]$item.apiKey
-                    isDefault   = [bool]$item.isDefault
-                })
-            }
-        }
+$lines = Get-Content -Path $EnvPath -ErrorAction SilentlyContinue
+if ($null -eq $lines) { $lines = @() }
+
+$pattern = "^$([regex]::Escape($varName))="
+$existingIndex = -1
+for ($i = 0; $i -lt $lines.Count; $i++) {
+    if ($lines[$i] -match $pattern) {
+        $existingIndex = $i
+        break
     }
 }
 
-$existing = $entries | Where-Object { $_.id -eq $id } | Select-Object -First 1
-if ($null -ne $existing) {
-    $overwrite = Read-Host "ID '$id' already exists. Overwrite? [y/N]"
-    if ($overwrite.Trim().ToLowerInvariant() -notin @("y", "yes")) {
-        Write-Host "Cancelled without changes." -ForegroundColor Yellow
+$newLine = "$varName=`"$apiKey`""
+if ($existingIndex -ge 0) {
+    $confirm = Read-Host "$varName already exists in $EnvPath. Overwrite? (y/N)"
+    if ($confirm -notmatch "^[Yy]$") {
+        Write-Host "Aborted."
         exit 0
     }
-    [void]$entries.Remove($existing)
+    $lines[$existingIndex] = $newLine
+} else {
+    $lines += $newLine
 }
 
-if ($isDefault) {
-    foreach ($entry in $entries) {
-        if ($entry.platform -eq $platform) {
-            $entry.isDefault = $false
-        }
-    }
-}
-
-$newEntry = [PSCustomObject]@{
-    id          = $id
-    name        = $name
-    platform    = $platform
-    description = $description
-    apiKey      = $apiKey
-    isDefault   = $isDefault
-}
-[void]$entries.Add($newEntry)
-
-$outputObj = [PSCustomObject]@{
-    entries = @($entries)
-}
-
-$jsonOutput = $outputObj | ConvertTo-Json -Depth 5
-Set-Content -Path $ConfigPath -Value $jsonOutput -Encoding UTF8
-
-Write-Host "Saved API key '$id' ($platform) to $ConfigPath" -ForegroundColor Green
+Set-Content -Path $EnvPath -Value $lines -Encoding UTF8
+Write-Host "Saved $varName to $EnvPath."

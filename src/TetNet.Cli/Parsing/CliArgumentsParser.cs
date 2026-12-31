@@ -98,13 +98,26 @@ public static class CliArgumentsParser
                     options.ConfigPath = cfg;
                     break;
 
-                case "--api-keys":
+                case "--env-file":
                     if (!TryReadValue(args, ref index, arg, out string? kp))
                     {
                         options.ErrorMessage = $"Missing value for {arg}.";
                         return options;
                     }
                     options.ApiKeysPath = kp;
+                    break;
+
+                case "--profile":
+                    if (!TryReadValue(args, ref index, arg, out string? prof))
+                    {
+                        options.ErrorMessage = $"Missing value for {arg}.";
+                        return options;
+                    }
+                    options.Profile = prof;
+                    break;
+
+                case "--await-rate-limit":
+                    options.AwaitRateLimit = true;
                     break;
 
                 case "--api-key":

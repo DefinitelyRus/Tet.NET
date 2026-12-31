@@ -30,9 +30,19 @@ public sealed class CliOptions
     public string? ConfigPath { get; set; }
 
     /// <summary>
-    /// Optional explicit path to api-keys.json.
+    /// Optional explicit path to .env file.
     /// </summary>
     public string? ApiKeysPath { get; set; }
+
+    /// <summary>
+    /// Optional agent profile name (e.g. budgie, parrot, maya).
+    /// </summary>
+    public string? Profile { get; set; }
+
+    /// <summary>
+    /// Whether to wait for day-long rate limits to lift.
+    /// </summary>
+    public bool AwaitRateLimit { get; set; }
 
     /// <summary>
     /// Optional API key entry ID override.

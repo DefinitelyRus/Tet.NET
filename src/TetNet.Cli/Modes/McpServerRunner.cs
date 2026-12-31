@@ -454,7 +454,7 @@ public sealed class McpServerRunner
                 "Optional personality preset name."
             ),
             ["apiKeyId"] = JsonSchemaHelper.StringProp(
-                "Optional API key entry ID from api-keys.json."
+                "Optional API key entry ID (e.g. free, work) from .env."
             ),
             ["safetyMode"] = JsonSchemaHelper.StringProp(
                 "Optional safety mode override.",

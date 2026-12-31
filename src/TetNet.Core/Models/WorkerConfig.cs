@@ -33,7 +33,7 @@ public sealed class WorkerConfig
     public string? AutoHotkeyPath { get; set; }
 
     /// <summary>
-    /// Optional explicit path to api-keys.json.
+    /// Optional explicit path to .env file.
     /// </summary>
     public string? ApiKeysPath { get; set; }
 

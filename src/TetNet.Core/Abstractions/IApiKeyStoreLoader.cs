@@ -3,7 +3,7 @@ using TetNet.Core.Models;
 namespace TetNet.Core.Abstractions;
 
 /// <summary>
-/// Loads and resolves API keys from JSON storage with env fallback.
+/// Loads and resolves API keys from .env storage with env fallback.
 /// </summary>
 public interface IApiKeyStoreLoader
 {
@@ -12,7 +12,7 @@ public interface IApiKeyStoreLoader
     /// <summary>
     /// Loads all stored API key entries from disk.
     /// </summary>
-    /// <param name="explicitPath">Optional path to api-keys.json.</param>
+    /// <param name="explicitPath">Optional path to .env file.</param>
     /// <returns>Loaded <see cref="ApiKeysStore"/> or an empty store.</returns>
     ApiKeysStore Load(string? explicitPath = null);
 
@@ -22,7 +22,7 @@ public interface IApiKeyStoreLoader
     /// </summary>
     /// <param name="platform">Platform identifier (e.g. gemini).</param>
     /// <param name="entryId">Optional explicit entry ID or name.</param>
-    /// <param name="explicitPath">Optional path to api-keys.json.</param>
+    /// <param name="explicitPath">Optional path to .env file.</param>
     /// <returns>Resolved API key string, or null if unavailable.</returns>
     string? ResolveKey(
         string platform,

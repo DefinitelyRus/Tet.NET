@@ -67,7 +67,7 @@ public sealed class ApiServiceFactory
         JsonConfigLoader configLoader = new();
         WorkerConfig config = configLoader.Load(configPath);
         MarkdownPersonalityLoader personalityLoader = new();
-        JsonApiKeyStoreLoader keyStoreLoader = new();
+        EnvApiKeyStoreLoader keyStoreLoader = new();
 
         PatternSafetyPolicy safetyPolicy = new(
             config,

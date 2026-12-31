@@ -10,4 +10,5 @@ coverage/
 *.nupkg
 *.snupkg
 .env
-config/api-keys.json
+.env.*
+!.env.example

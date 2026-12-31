@@ -94,7 +94,7 @@ public sealed class WorkerServiceFactory
         }
 
         MarkdownPersonalityLoader personalityLoader = new();
-        JsonApiKeyStoreLoader keyStoreLoader = new();
+        EnvApiKeyStoreLoader keyStoreLoader = new();
 
         bool nonInteractive = options.McpMode || options.JsonOutput;
         ConsoleConfirmationPrompt prompt = new(nonInteractive);

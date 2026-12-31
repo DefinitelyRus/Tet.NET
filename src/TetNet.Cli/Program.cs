@@ -151,7 +151,9 @@ public static class Program
         Console.WriteLine("  -m, --model <name>        Gemini model override");
         Console.WriteLine("  -p, --personality <name>  Personality preset name");
         Console.WriteLine("  --config <path>           Path to config JSON");
-        Console.WriteLine("  --api-keys <path>         Path to api-keys.json");
+        Console.WriteLine("  --env-file <path>         Path to .env file");
+        Console.WriteLine("  --profile <name>          Agent profile (budgie, parrot, maya)");
+        Console.WriteLine("  --await-rate-limit        Wait for day-long rate limits to lift");
         Console.WriteLine("  --api-key <id>            API key entry ID");
         Console.WriteLine("  --working-dir <path>      Default working directory");
         Console.WriteLine("  --json                    Emit JSON output");
