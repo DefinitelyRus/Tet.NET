@@ -1,6 +1,6 @@
 # API & Usage Guide
 
-This document explains how to invoke `gemini-worker-agent` as a human user
+This document explains how to invoke `swarm-it` as a human user
 (CLI and REPL), from another AI agent (MCP stdio server or single-shot JSON),
 and from C# code.
 
@@ -42,8 +42,8 @@ and `blockedPatterns`.
 Pass a prompt as arguments or pipe text via stdin:
 
 ```powershell
-gemini-worker-agent "Summarize this log" --model gemini-3.5-flash-lite --personality concise
-Get-Content app.log | gemini-worker-agent "Find all errors"
+swarm-it "Summarize this log" --model gemini-3.5-flash-lite --personality concise
+Get-Content app.log | swarm-it "Find all errors"
 ```
 
 ### Structured JSON Output
@@ -52,7 +52,7 @@ Use `--json` to emit a machine-readable `AgentRunResult` on stdout while
 routing logs to stderr:
 
 ```powershell
-gemini-worker-agent "List C# files" --json --auto-approve
+swarm-it "List C# files" --json --auto-approve
 ```
 
 ### Interactive REPL Mode
@@ -60,7 +60,7 @@ gemini-worker-agent "List C# files" --json --auto-approve
 Start a local session with `--repl`:
 
 ```powershell
-gemini-worker-agent --repl --model gemini-3.5-flash-lite --personality coder
+swarm-it --repl --model gemini-3.5-flash-lite --personality coder
 ```
 
 REPL commands:
@@ -75,11 +75,11 @@ REPL commands:
 ### Inspection Flags
 
 ```powershell
-gemini-worker-agent --list-tools
-gemini-worker-agent --list-personalities
-gemini-worker-agent --list-models
-gemini-worker-agent --list-keys
-gemini-worker-agent --help
+swarm-it --list-tools
+swarm-it --list-personalities
+swarm-it --list-models
+swarm-it --list-keys
+swarm-it --help
 ```
 
 ## 3. Safety Modes
@@ -95,18 +95,18 @@ gemini-worker-agent --help
 
 ### Client Registration
 
-Register `gemini-worker-agent` in your MCP client config:
+Register `swarm-it` in your MCP client config:
 
 ```json
 {
   "mcpServers": {
-    "gemini-worker-agent": {
-      "command": "E:\\projects\\software\\gemini-worker-agent\\src\\GeminiWorker.Cli\\bin\\Release\\net10.0\\gemini-worker-agent.exe",
+    "swarm-it": {
+      "command": "E:\\projects\\software\\swarm-it\\src\\GeminiWorker.Cli\\bin\\Release\\net10.0\\swarm-it.exe",
       "args": [
         "--mcp",
         "--auto-approve",
         "--api-keys",
-        "E:\\projects\\software\\gemini-worker-agent\\config\\api-keys.json"
+        "E:\\projects\\software\\swarm-it\\config\\api-keys.json"
       ]
     }
   }

@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Swarm.Agent/Swarm.Agent.csproj" />
+    <Project Path="src/Swarm.Api/Swarm.Api.csproj" />
+    <Project Path="src/Swarm.Cli/Swarm.Cli.csproj" />
+    <Project Path="src/Swarm.Core/Swarm.Core.csproj" />
+    <Project Path="src/Swarm.Tools.FileSystem/Swarm.Tools.FileSystem.csproj" />
+    <Project Path="src/Swarm.Tools.Git/Swarm.Tools.Git.csproj" />
+    <Project Path="src/Swarm.Tools.Hid/Swarm.Tools.Hid.csproj" />
+    <Project Path="src/Swarm.Tools.Shell/Swarm.Tools.Shell.csproj" />
+    <Project Path="src/Swarm.Tools.WebSearch/Swarm.Tools.WebSearch.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Swarm.Tests/Swarm.Tests.csproj" />
+  </Folder>
+</Solution>

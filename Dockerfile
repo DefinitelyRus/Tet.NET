@@ -2,15 +2,15 @@ FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
 
 COPY *.slnx ./
-COPY src/TetNet.Core/TetNet.Core.csproj src/TetNet.Core/
-COPY src/TetNet.Tools.Hid/TetNet.Tools.Hid.csproj src/TetNet.Tools.Hid/
-COPY src/TetNet.Api/TetNet.Api.csproj src/TetNet.Api/
-COPY src/TetNet.Cli/TetNet.Cli.csproj src/TetNet.Cli/
-COPY tests/TetNet.Tests/TetNet.Tests.csproj tests/TetNet.Tests/
-RUN dotnet restore src/TetNet.Api/TetNet.Api.csproj
+COPY src/Swarm.Core/Swarm.Core.csproj src/Swarm.Core/
+COPY src/Swarm.Tools.Hid/Swarm.Tools.Hid.csproj src/Swarm.Tools.Hid/
+COPY src/Swarm.Api/Swarm.Api.csproj src/Swarm.Api/
+COPY src/Swarm.Cli/Swarm.Cli.csproj src/Swarm.Cli/
+COPY tests/Swarm.Tests/Swarm.Tests.csproj tests/Swarm.Tests/
+RUN dotnet restore src/Swarm.Api/Swarm.Api.csproj
 
 COPY . .
-RUN dotnet publish src/TetNet.Api/TetNet.Api.csproj -c Release -o /app/publish --no-restore
+RUN dotnet publish src/Swarm.Api/Swarm.Api.csproj -c Release -o /app/publish --no-restore
 
 FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS runtime
 WORKDIR /app
@@ -29,4 +29,4 @@ EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
     CMD curl -f http://localhost:8080/health || exit 1
 
-ENTRYPOINT ["dotnet", "TetNet.Api.dll"]
+ENTRYPOINT ["dotnet", "Swarm.Api.dll"]

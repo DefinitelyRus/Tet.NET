@@ -1,14 +1,14 @@
-# Swarm-It (TetNet)
+# Swarm-It (Swarm)
 
 A modular .NET 11 agentic framework with CLI, HTTP API, MCP server, programmatic agent profiles, and cross-platform tools.
 
 ## Subprojects
 
-- **TetNet.Core**: Core models, `.env` API key loader (`EnvApiKeyStoreLoader`), agent profiles (`budgie`, `parrot`, `maya`), and service-wide rate-limit tracking (`JsonRateLimitStore`).
-- **TetNet.Agent**: Agent execution loop, tool dispatch, and conversation management.
-- **TetNet.Api**: ASP.NET Core HTTP API host (`/health`, `/tools`, `/run`) with Docker and Windows Service support.
-- **TetNet.Cli**: Interactive/single-shot CLI and MCP server (`--mcp`) with `--profile`, `--await-rate-limit`, and `--env-file`.
-- **TetNet.Tools.FileSystem / Git / Shell / WebSearch / Hid**: Built-in tool implementations, including cross-platform HID emulation (`AutoHotkeyHidBackend` on Windows, `YdotoolHidBackend` on Linux).
+- **Swarm.Core**: Core models, `.env` API key loader (`EnvApiKeyStoreLoader`), agent profiles (`budgie`, `parrot`, `maya`), and service-wide rate-limit tracking (`JsonRateLimitStore`).
+- **Swarm.Agent**: Agent execution loop, tool dispatch, and conversation management.
+- **Swarm.Api**: ASP.NET Core HTTP API host (`/health`, `/tools`, `/run`) with Docker and Windows Service support.
+- **Swarm.Cli**: Interactive/single-shot CLI and MCP server (`--mcp`) with `--profile`, `--await-rate-limit`, and `--env-file`.
+- **Swarm.Tools.FileSystem / Git / Shell / WebSearch / Hid**: Built-in tool implementations, including cross-platform HID emulation (`AutoHotkeyHidBackend` on Windows, `YdotoolHidBackend` on Linux).
 
 ## Prerequisites
 
@@ -30,10 +30,10 @@ cp .env.example .env
 ./scripts/add-api-key.sh
 
 # Build and run the CLI
-dotnet run --project src/TetNet.Cli -- --profile budgie --prompt "Hello!"
+dotnet run --project src/Swarm.Cli -- --profile budgie --prompt "Hello!"
 
 # Or run the HTTP API
-dotnet run --project src/TetNet.Api
+dotnet run --project src/Swarm.Api
 ```
 
 ## `.env` Key Configuration
@@ -69,13 +69,13 @@ cd ~/swarm-it && docker compose up -d --build
 ### Linux (`systemd`)
 
 ```bash
-sudo cp ~/swarm-it/deploy/tetnet-api.service /etc/systemd/system/
-sudo systemctl daemon-reload && sudo systemctl enable --now tetnet-api
+sudo cp ~/swarm-it/deploy/swarm-it-api.service /etc/systemd/system/
+sudo systemctl daemon-reload && sudo systemctl enable --now swarm-it-api
 ```
 
 ### Windows Service
 
 ```powershell
-sc.exe create TetNetApi binPath= "C:\path\to\TetNet.Api.exe" start= auto
-sc.exe start TetNetApi
+sc.exe create SwarmApi binPath= "C:\path\to\Swarm.Api.exe" start= auto
+sc.exe start SwarmApi
 ```

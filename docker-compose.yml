@@ -1,5 +1,5 @@
 services:
-  tetnet-api:
+  swarm-it-api:
     build:
       context: .
       dockerfile: Dockerfile

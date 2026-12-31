@@ -1,0 +1,14 @@
+[Unit]
+Description=Swarm API Service
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/swarm-it-api
+EnvironmentFile=/opt/swarm-it-api/.env
+ExecStart=/usr/bin/dotnet /opt/swarm-it-api/Swarm.Api.dll
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,7 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-
-  <ItemGroup>
-    <ProjectReference Include="..\TetNet.Core\TetNet.Core.csproj" />
-  </ItemGroup>
-
-</Project>

@@ -19,7 +19,7 @@ The solution needs a web host `.csproj` targeting `net10.0` with XML documentati
 
 1. Create `src/GeminiWorker.Api/GeminiWorker.Api.csproj` using `Microsoft.NET.Sdk.Web`.
 2. Add project references to `GeminiWorker.Core`, `GeminiWorker.Agent`, and all `GeminiWorker.Tools.*` projects.
-3. Add `src/GeminiWorker.Api/GeminiWorker.Api.csproj` to `gemini-worker-agent.slnx`.
+3. Add `src/GeminiWorker.Api/GeminiWorker.Api.csproj` to `swarm-it.slnx`.
 4. Create `src/GeminiWorker.Api/README.md`.
 
 ### Task 2: Implement `ApiServiceFactory` and Minimal API endpoints

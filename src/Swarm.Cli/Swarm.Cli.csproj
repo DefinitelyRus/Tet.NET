@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>tet-net</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Swarm.Core\Swarm.Core.csproj" />
+    <ProjectReference Include="..\Swarm.Agent\Swarm.Agent.csproj" />
+    <ProjectReference Include="..\Swarm.Tools.Shell\Swarm.Tools.Shell.csproj" />
+    <ProjectReference Include="..\Swarm.Tools.FileSystem\Swarm.Tools.FileSystem.csproj" />
+    <ProjectReference Include="..\Swarm.Tools.WebSearch\Swarm.Tools.WebSearch.csproj" />
+    <ProjectReference Include="..\Swarm.Tools.Hid\Swarm.Tools.Hid.csproj" />
+    <ProjectReference Include="..\Swarm.Tools.Git\Swarm.Tools.Git.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\config\**" Link="config\%(RecursiveDir)%(Filename)%(Extension)">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="..\..\personalities\**" Link="personalities\%(RecursiveDir)%(Filename)%(Extension)">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>

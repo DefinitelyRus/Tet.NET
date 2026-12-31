@@ -1,7 +1,7 @@
 # Git Style Guidelines
 
 This document explains the rules for using Git, writing commit messages, and
-saving changes in `gemini-worker-agent`.
+saving changes in `swarm-it`.
 
 ## Commit Message Formatting
 

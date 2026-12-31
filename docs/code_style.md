@@ -1,7 +1,7 @@
 # Code Style Guidelines
 
 This document outlines the coding standards, conventions, and style guidelines
-for `gemini-worker-agent`. These styles must be strictly adhered to when
+for `swarm-it`. These styles must be strictly adhered to when
 modifying or adding code to the codebase.
 
 ## Core General Rules

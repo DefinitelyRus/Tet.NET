@@ -1,7 +1,7 @@
 # Anti-Codeslop Guidelines
 
 This document outlines the pre-implementation, architecture, and quality checks
-required before and during code changes in `gemini-worker-agent`.
+required before and during code changes in `swarm-it`.
 
 ## 1. Project Alignment
 
