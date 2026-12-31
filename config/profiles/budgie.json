@@ -1,0 +1,9 @@
+{
+  "name": "budgie",
+  "model": "gemini-3.5-flash-lite",
+  "primaryKeyId": "free",
+  "fallbackKeyId": null,
+  "minuteLimitWaitSeconds": 60,
+  "dayLimitRetryHours": 3,
+  "preferForPrivate": false
+}

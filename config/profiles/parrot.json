@@ -1,0 +1,9 @@
+{
+  "name": "parrot",
+  "model": "gemini-3.5-flash-lite",
+  "primaryKeyId": "free",
+  "fallbackKeyId": "default",
+  "minuteLimitWaitSeconds": 60,
+  "dayLimitRetryHours": 24,
+  "preferForPrivate": false
+}

@@ -1,0 +1,9 @@
+{
+  "name": "maya",
+  "model": "gemini-3.5-flash-lite",
+  "primaryKeyId": "default",
+  "fallbackKeyId": null,
+  "minuteLimitWaitSeconds": 60,
+  "dayLimitRetryHours": 3,
+  "preferForPrivate": true
+}
