@@ -3,7 +3,9 @@ using Swarm.Core.Models;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 builder.Host.UseWindowsService();
-ApiServiceFactory services = ApiServiceFactory.Create();
+ApiServiceFactory services = ApiServiceFactory.Create(
+    envPath: builder.Configuration["EnvFile"]
+);
 builder.Services.AddSingleton(services);
 
 WebApplication app = builder.Build();

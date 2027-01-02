@@ -61,13 +61,21 @@ public sealed class ApiServiceFactory
     /// Creates a wired <see cref="ApiServiceFactory"/> instance.
     /// </summary>
     /// <param name="configPath">Optional path to worker-config.json.</param>
+    /// <param name="envPath">Optional path to .env file.</param>
     /// <returns>Initialized API service factory.</returns>
-    public static ApiServiceFactory Create(string? configPath = null)
+    public static ApiServiceFactory Create(
+        string? configPath = null,
+        string? envPath = null
+    )
     {
         JsonConfigLoader configLoader = new();
         WorkerConfig config = configLoader.Load(configPath);
         MarkdownPersonalityLoader personalityLoader = new();
         EnvApiKeyStoreLoader keyStoreLoader = new();
+        if (!string.IsNullOrWhiteSpace(envPath))
+        {
+            keyStoreLoader.Load(envPath);
+        }
 
         PatternSafetyPolicy safetyPolicy = new(
             config,
