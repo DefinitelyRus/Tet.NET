@@ -127,6 +127,17 @@ public sealed class EnvApiKeyStoreLoader : IApiKeyStoreLoader
         );
         if (File.Exists(basePath)) return basePath;
 
+        DirectoryInfo? dir = Directory.GetParent(AppContext.BaseDirectory.TrimEnd(
+            Path.DirectorySeparatorChar,
+            Path.AltDirectorySeparatorChar
+        ));
+        while (dir is not null)
+        {
+            string candidate = Path.Combine(dir.FullName, DefaultFileName);
+            if (File.Exists(candidate)) return candidate;
+            dir = dir.Parent;
+        }
+
         return null;
     }
 
